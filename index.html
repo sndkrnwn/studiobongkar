@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Bongkar (@studiobongkaryt) — Bedah Cara Kerja Benda Sehari-hari</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: ['selector', '[data-theme="dark"]'],
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        mint: {
+                            50: '#F3FBF8',
+                            100: '#E2F6EE',
+                            200: '#C4ECDD',
+                            500: '#10B981',
+                            600: '#059669',
+                            700: '#047857',
+                        },
+                        ocean: {
+                            950: '#07141A',
+                            900: '#0B1D26',
+                            800: '#0E222B',
+                            700: '#14313E',
+                        },
+                        brand: {
+                            gold: '#FACC15',
+                            amber: '#F59E0B',
+                            cyan: '#0891B2',
+                            cyanGlow: '#22D3EE',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-main: #F3FBF8;
+            --bg-surface: #FFFFFF;
+            --bg-surface-alt: #EAF7F2;
+            --text-main: #0F172A;
+            --text-muted: #475569;
+            --border-color: rgba(5, 150, 105, 0.18);
+            --grid-minor: rgba(16, 185, 129, 0.08);
+            --grid-major: rgba(8, 145, 178, 0.13);
+            --accent-primary: #059669;
+            --accent-secondary: #0891B2;
+        }
+
+        html[data-theme="dark"] {
+            --bg-main: #07141A;
+            --bg-surface: #0E222B;
+            --bg-surface-alt: #0B1B22;
+            --text-main: #F1F5F9;
+            --text-muted: #94A3B8;
+            --border-color: rgba(34, 211, 238, 0.2);
+            --grid-minor: rgba(52, 211, 153, 0.06);
+            --grid-major: rgba(34, 211, 238, 0.11);
+            --accent-primary: #34D399;
+            --accent-secondary: #22D3EE;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+
+        .blueprint-grid {
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.12) 0%, transparent 42%),
+                radial-gradient(circle at 88% 15%, rgba(8, 145, 178, 0.12) 0%, transparent 45%),
+                linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+                linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+            background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+        }
+
+        .surface-card {
+            background-color: var(--bg-surface);
+            border: 1.5px solid var(--border-color);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.35s ease;
+        }
+
+        .surface-card:hover {
+            border-color: var(--accent-primary);
+        }
+
+        /* Horizontal Shorts Slider Track */
+        .shorts-track {
+            display: flex;
+            gap: 1.25rem;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding-bottom: 0.75rem;
+        }
+
+        .shorts-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .shorts-slide {
+            scroll-snap-align: start;
+            flex: 0 0 82%;
+        }
+
+        @media (min-width: 640px) {
+            .shorts-slide {
+                flex: 0 0 calc(50% - 0.625rem);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .shorts-slide {
+                flex: 0 0 calc(33.333% - 0.85rem);
+            }
+        }
+
+        @media (min-width: 1280px) {
+            .shorts-slide {
+                flex: 0 0 calc(25% - 0.95rem);
+            }
+        }
+
+        /* Custom Range Slider */
+        input[type=range].lab-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type=range].lab-slider::-webkit-slider-runnable-track {
+            height: 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #059669 0%, #0891B2 55%, #FACC15 100%);
+        }
+
+        input[type=range].lab-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #FACC15;
+            border: 3px solid #0F172A;
+            margin-top: -6px;
+            box-shadow: 0 2px 10px rgba(245, 158, 11, 0.55);
+            transition: transform 0.15s ease;
+        }
+
+        input[type=range].lab-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        @keyframes gearRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spin-gear {
+            animation: gearRotate 24s linear infinite;
+            transform-origin: center;
+        }
+
+        @keyframes pulseWave {
+            0%, 100% { opacity: 0.55; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+        .pulse-node {
+            animation: pulseWave 2.4s ease-in-out infinite;
+        }
+
+        /* Mobile Drawer Slide-Down & Hamburger Morph */
+        #mobileMenuDrawer {
+            transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s;
+        }
+        #mobileMenuDrawer.drawer-closed {
+            opacity: 0;
+            transform: translateY(-10px);
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #mobileMenuDrawer.drawer-open {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+            pointer-events: auto;
+        }
+        .hamburger-line {
+            transition: transform 0.25s ease, opacity 0.2s ease;
+            transform-origin: center;
+        }
+        .hamburger-active .line-top {
+            transform: translateY(6px) rotate(45deg);
+        }
+        .hamburger-active .line-mid {
+            opacity: 0;
+        }
+        .hamburger-active .line-bot {
+            transform: translateY(-6px) rotate(-45deg);
+        }
+    </style>
+</head>
+<body class="blueprint-grid min-h-screen flex flex-col selection:bg-mint-500 selection:text-white">
+
+    <!-- ==================== STICKY TOP NAVBAR (CLEAN MOBILE + 3-ZONE DESKTOP) ==================== -->
+    <header class="sticky top-0 z-40 border-b border-emerald-200/80 dark:border-cyan-500/20 bg-white/95 dark:bg-[#07141A]/95 backdrop-blur-xl transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-3">
+            <!-- Left: Compact Brand Emblem (Clean & Zero Wrap on Mobile) -->
+            <a href="#beranda" class="flex items-center gap-2.5 sm:gap-3 group focus:outline-none min-w-0">
+                <div class="relative w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-[#0F172A] border-2 border-brand-gold shadow-sm flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <svg class="w-6 h-6 md:w-8 md:h-8" viewBox="0 0 48 48" fill="none">
+                        <g class="spin-gear">
+                            <path d="M24 14C18.48 14 14 18.48 14 24C14 29.52 18.48 34 24 34C29.52 34 34 29.52 34 24C34 18.48 29.52 14 24 14ZM24 28C21.79 28 20 26.21 20 24C20 21.79 21.79 20 24 20C26.21 20 28 21.79 28 24C28 26.21 26.21 28 24 28Z" fill="#FACC15"/>
+                            <path d="M22 7H26V12H22V7ZM22 36H26V41H22V36ZM7 22H12V26H7V22ZM36 22H41V26H36V22ZM11.5 14.3L14.3 11.5L17.8 15L15 17.8L11.5 14.3ZM30.2 33L33 30.2L36.5 33.7L33.7 36.5L30.2 33ZM33.7 11.5L36.5 14.3L33 17.8L30.2 15L33.7 11.5ZM15 30.2L17.8 33L14.3 36.5L11.5 33.7L15 30.2Z" fill="#F59E0B"/>
+                        </g>
+                        <path d="M31.5 11.5L36.5 16.5L25.5 27.5L20.5 22.5L31.5 11.5Z" fill="#22D3EE"/>
+                        <path d="M13 35L21.5 26.5" stroke="#10B981" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>
+                    <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#0F172A]"></span>
+                </div>
+                <div class="flex flex-col min-w-0">
+                    <div class="px-2.5 py-1 rounded-xl bg-[#0F172A] border-[1.5px] md:border-2 border-brand-gold inline-block shadow-sm">
+                        <span class="font-display font-extrabold text-xs sm:text-sm md:text-lg tracking-wide text-brand-gold leading-none block whitespace-nowrap">
+                            STUDIO BONGKAR
+                        </span>
+                    </div>
+                    <span class="hidden sm:block text-[11px] font-mono font-semibold text-mint-600 dark:text-emerald-400 tracking-wide mt-0.5 truncate">
+                        @studiobongkaryt • ENSIKLOPEDIA SHORTS
+                    </span>
+                </div>
+            </a>
+
+            <!-- Center: Desktop Navigation Links (Hidden on Mobile < 768px) -->
+            <nav aria-label="Navigasi Utama" class="hidden md:flex items-center gap-1 bg-mint-100/80 dark:bg-[#0E222B] p-1.5 rounded-2xl border border-emerald-200 dark:border-cyan-500/20">
+                <a href="#katalog-shorts" class="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-display font-bold hover:bg-white dark:hover:bg-[#14313E] hover:text-mint-600 dark:hover:text-cyan-300 transition whitespace-nowrap">Katalog Shorts</a>
+                <a href="#bedah-artikel" class="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-display font-bold hover:bg-white dark:hover:bg-[#14313E] hover:text-mint-600 dark:hover:text-cyan-300 transition whitespace-nowrap">Artikel Bedah</a>
+                <a href="#bedah-artikel" onclick="scrollToLabSection()" class="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-display font-bold hover:bg-white dark:hover:bg-[#14313E] hover:text-mint-600 dark:hover:text-cyan-300 transition whitespace-nowrap">Lab Simulasi</a>
+                <a href="#request-benda" class="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-display font-bold hover:bg-white dark:hover:bg-[#14313E] hover:text-mint-600 dark:hover:text-cyan-300 transition whitespace-nowrap">Request Bongkar</a>
+            </nav>
+
+            <!-- Right: Clean Controls (Mobile: 2 Compact 38x38px Buttons | Desktop: Switcher + Subscribe CTA) -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Light / Dark Mode Switcher (38x38px icon button on mobile, pill with label on desktop) -->
+                <button id="themeToggleBtn" type="button" aria-label="Ganti Mode Terang atau Gelap"
+                    class="w-[38px] h-[38px] md:w-auto md:h-auto md:px-3.5 md:py-2.5 rounded-xl md:rounded-2xl bg-mint-50 dark:bg-[#0E222B] border border-emerald-300 dark:border-cyan-400/30 hover:border-mint-600 dark:hover:border-brand-gold font-display font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-95">
+                    <svg id="iconSun" class="w-[18px] h-[18px] text-brand-amber hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                        <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.25"/>
+                        <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+                    </svg>
+                    <svg id="iconMoon" class="w-[18px] h-[18px] text-mint-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                    </svg>
+                    <span id="themeText" class="hidden md:inline whitespace-nowrap">Mint Terang</span>
+                </button>
+
+                <!-- Mobile Hamburger Toggle Button (38x38px, visible ONLY below md / 768px) -->
+                <button id="mobileMenuToggleBtn" type="button" aria-label="Buka Menu Navigasi" aria-expanded="false" aria-controls="mobileMenuDrawer"
+                    class="md:hidden w-[38px] h-[38px] rounded-xl bg-mint-50 dark:bg-[#0E222B] border border-emerald-300 dark:border-cyan-400/30 hover:border-mint-600 dark:hover:border-brand-gold flex items-center justify-center shadow-sm transition active:scale-95">
+                    <svg class="w-5 h-5 text-slate-800 dark:text-slate-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                        <line class="hamburger-line line-top" x1="4" y1="6" x2="20" y2="6"/>
+                        <line class="hamburger-line line-mid" x1="4" y1="12" x2="20" y2="12"/>
+                        <line class="hamburger-line line-bot" x1="4" y1="18" x2="20" y2="18"/>
+                    </svg>
+                </button>
+
+                <!-- Desktop Subscribe CTA (Hidden on Mobile < 768px, moved to Mobile Drawer) -->
+                <a href="https://www.youtube.com/@studiobongkaryt" target="_blank" rel="noopener noreferrer"
+                   class="hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-display font-bold text-xs lg:text-sm shadow-md shadow-red-600/20 transition transform hover:-translate-y-0.5 whitespace-nowrap">
+                    <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                    <span>Subscribe</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- ==================== SLEEK MOBILE SLIDE-DOWN NAVIGATION DRAWER ==================== -->
+        <div id="mobileMenuDrawer" class="md:hidden drawer-closed absolute left-0 right-0 top-full border-b border-emerald-200 dark:border-cyan-500/25 bg-white/95 dark:bg-[#07141A]/95 backdrop-blur-2xl shadow-2xl">
+            <div class="max-w-7xl mx-auto px-4 py-5 space-y-4">
+                <!-- Channel Badge Info inside Drawer -->
+                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-mint-50 dark:bg-[#0E222B] border border-emerald-200/80 dark:border-cyan-500/20">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="font-mono text-xs font-bold text-mint-700 dark:text-emerald-300">@studiobongkaryt</span>
+                    </div>
+                    <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">6 Episode Tersedia</span>
+                </div>
+
+                <!-- Vertical Navigation Links -->
+                <nav aria-label="Menu Mobile" class="space-y-1.5">
+                    <a href="#katalog-shorts" class="mobile-drawer-link flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-mint-50 dark:hover:bg-[#0E222B] border border-transparent hover:border-emerald-200 dark:hover:border-cyan-500/25 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-mint-500/15 text-mint-600 dark:text-emerald-400 flex items-center justify-center font-mono text-sm font-bold">▶</span>
+                            <div>
+                                <div class="font-display font-bold text-sm">Katalog Shorts (6)</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Slider seluruh video YouTube Shorts</div>
+                            </div>
+                        </div>
+                        <span class="w-2 h-2 rounded-full bg-mint-500"></span>
+                    </a>
+
+                    <a href="#bedah-artikel" class="mobile-drawer-link flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-mint-50 dark:hover:bg-[#0E222B] border border-transparent hover:border-emerald-200 dark:hover:border-cyan-500/25 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-cyan-500/15 text-brand-cyan dark:text-cyan-300 flex items-center justify-center font-mono text-sm font-bold">📖</span>
+                            <div>
+                                <div class="font-display font-bold text-sm">Artikel Bedah Lengkap</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Diagram komponen & sumber ilmiah</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-mono text-slate-400">→</span>
+                    </a>
+
+                    <a href="#bedah-artikel" onclick="scrollToLabSection()" class="mobile-drawer-link flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-mint-50 dark:hover:bg-[#0E222B] border border-transparent hover:border-emerald-200 dark:hover:border-cyan-500/25 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-brand-gold flex items-center justify-center font-mono text-sm font-bold">⚡</span>
+                            <div>
+                                <div class="font-display font-bold text-sm">Laboratorium Fisika 2D</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Simulasi interaktif cara kerja alat</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-mono text-slate-400">→</span>
+                    </a>
+
+                    <a href="#request-benda" class="mobile-drawer-link flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-mint-50 dark:hover:bg-[#0E222B] border border-transparent hover:border-emerald-200 dark:hover:border-cyan-500/25 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center font-mono text-sm font-bold">💡</span>
+                            <div>
+                                <div class="font-display font-bold text-sm">Request Benda Bongkar</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Usulkan benda untuk episode berikutnya</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-mono text-slate-400">→</span>
+                    </a>
+                </nav>
+
+                <!-- Quick Theme Mode Row inside Drawer -->
+                <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-mint-50/90 dark:bg-[#0E222B] border border-emerald-200 dark:border-cyan-500/20">
+                    <div>
+                        <div class="font-display font-bold text-xs">Mode Tampilan</div>
+                        <div id="drawerThemeStatus" class="font-mono text-[11px] text-mint-700 dark:text-emerald-300">Mint Terang (Fresh Lab)</div>
+                    </div>
+                    <button id="drawerThemeToggleBtn" type="button"
+                        class="px-3.5 py-2 rounded-xl bg-white dark:bg-[#14313E] border border-emerald-300 dark:border-cyan-400/30 font-display font-bold text-xs shadow-sm transition active:scale-95">
+                        Ganti Tema
+                    </button>
+                </div>
+
+                <!-- Full-Width Primary Subscribe CTA -->
+                <a href="https://www.youtube.com/@studiobongkaryt" target="_blank" rel="noopener noreferrer"
+                   class="w-full py-3.5 px-5 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-display font-bold text-sm shadow-lg shadow-red-600/25 flex items-center justify-center gap-2.5 transition">
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                    <span>Subscribe @studiobongkaryt</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Drawer Backdrop Overlay (Click-to-close) -->
+    <div id="mobileDrawerBackdrop" class="md:hidden fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-xs hidden transition-opacity"></div>
+
+    <main class="flex-1">
+        <!-- ==================== HERO SECTION ==================== -->
+        <section id="beranda" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-14 lg:pb-18">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                <!-- Left Copywriting -->
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 px-4 py-1.5 rounded-full bg-mint-500/12 border border-emerald-500/30 text-mint-700 dark:text-emerald-300 font-mono text-xs font-bold">
+                        <span class="w-2 h-2 rounded-full bg-mint-500 animate-ping"></span>
+                        <span>6 EPISODE SHORTS TERPUBLIKASI • UPDATE RUTIN 13:30 WIB</span>
+                    </div>
+
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12]">
+                        Bedah Cara Kerja
+                        <span class="block mt-1 text-transparent bg-clip-text bg-gradient-to-r from-mint-600 via-brand-cyan to-brand-amber dark:from-emerald-400 dark:via-cyan-300 dark:to-brand-gold">
+                            Benda Sehari-hari
+                        </span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Setiap video 1 menit di channel YouTube <strong>Studio Bongkar</strong> kini punya dokumentasi teknis lengkapnya di sini! Telusuri diagram skematik komponen dalam, simulasi fisika interaktif, dan daftar referensi ilmiah terverifikasi.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-1">
+                        <a href="#katalog-shorts"
+                           class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-mint-600 to-brand-cyan hover:from-mint-500 hover:to-cyan-500 text-white font-display font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition transform hover:-translate-y-0.5">
+                            <span>Jelajahi 6 Episode Shorts</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </a>
+
+                        <a href="#bedah-artikel"
+                           class="w-full sm:w-auto px-6 py-3.5 rounded-2xl surface-card font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm">
+                            <svg class="w-4 h-4 text-mint-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                            <span>Langsung Baca Artikel</span>
+                        </a>
+                    </div>
+
+                    <!-- Channel Stats Badges -->
+                    <div class="grid grid-cols-3 gap-3 pt-4 border-t border-emerald-200/80 dark:border-cyan-500/20 max-w-lg mx-auto lg:mx-0">
+                        <div class="p-3 rounded-2xl surface-card text-center lg:text-left">
+                            <div class="font-mono font-extrabold text-xl sm:text-2xl text-mint-600 dark:text-emerald-400">6 Video</div>
+                            <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium">Sinkron YouTube</div>
+                        </div>
+                        <div class="p-3 rounded-2xl surface-card text-center lg:text-left">
+                            <div class="font-mono font-extrabold text-xl sm:text-2xl text-brand-cyan dark:text-cyan-300">100%</div>
+                            <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium">Berbasis Sains & Fisika</div>
+                        </div>
+                        <div class="p-3 rounded-2xl surface-card text-center lg:text-left">
+                            <div class="font-mono font-extrabold text-xl sm:text-2xl text-amber-500">13:30</div>
+                            <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium">Jadwal Tayang WIB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Feature Card: Episode Terbaru Highlight -->
+                <div class="lg:col-span-5">
+                    <div class="surface-card rounded-3xl p-6 shadow-xl relative overflow-hidden">
+                        <div class="flex items-center justify-between gap-2 pb-4 border-b border-emerald-100 dark:border-cyan-500/20">
+                            <span class="px-3 py-1 rounded-xl bg-amber-400/20 text-amber-700 dark:text-brand-gold font-mono text-xs font-bold">
+                                🔥 EPISODE TERBARU • 13 DES 2026
+                            </span>
+                            <span class="font-mono text-xs text-slate-500 dark:text-slate-400">01:05 • 1.431 views</span>
+                        </div>
+
+                        <div class="my-5 p-4 rounded-2xl bg-[#07141A] border border-cyan-500/30 flex items-center justify-center">
+                            <!-- Crisp SVG Blueprint Illustration of Microwave Magnetron -->
+                            <svg class="w-full max-w-[260px] h-40" viewBox="0 0 260 150" fill="none">
+                                <rect x="14" y="16" width="232" height="118" rx="14" stroke="#22D3EE" stroke-width="2.5" fill="#0E222B"/>
+                                <!-- Cavity -->
+                                <rect x="28" y="30" width="136" height="90" rx="8" stroke="#34D399" stroke-width="1.8" stroke-dasharray="4 3" fill="#07141A"/>
+                                <!-- Rotating Plate & Bowl -->
+                                <ellipse cx="96" cy="108" rx="46" ry="7" fill="#22D3EE" fill-opacity="0.25" stroke="#22D3EE" stroke-width="1.5"/>
+                                <path d="M68 82 H124 L116 104 H76 Z" fill="#FACC15" fill-opacity="0.2" stroke="#FACC15" stroke-width="2"/>
+                                <!-- Water Dipoles -->
+                                <circle cx="88" cy="92" r="3.5" fill="#22D3EE" class="pulse-node"/>
+                                <circle cx="104" cy="90" r="3.5" fill="#FACC15" class="pulse-node"/>
+                                <circle cx="96" cy="97" r="3.5" fill="#34D399" class="pulse-node"/>
+                                <!-- 2.45 GHz Microwaves -->
+                                <path d="M164 56 Q146 44 130 56 T96 56 T62 56" stroke="#FACC15" stroke-width="2.2" stroke-linecap="round"/>
+                                <path d="M164 72 Q146 60 130 72 T96 72 T62 72" stroke="#34D399" stroke-width="2.2" stroke-linecap="round"/>
+                                <!-- Magnetron Unit -->
+                                <rect x="176" y="34" width="56" height="44" rx="8" fill="#14313E" stroke="#FACC15" stroke-width="2"/>
+                                <line x1="184" y1="44" x2="224" y2="44" stroke="#22D3EE" stroke-width="2"/>
+                                <line x1="184" y1="54" x2="224" y2="54" stroke="#22D3EE" stroke-width="2"/>
+                                <line x1="184" y1="64" x2="224" y2="64" stroke="#22D3EE" stroke-width="2"/>
+                                <text x="176" y="96" fill="#34D399" font-family="JetBrains Mono" font-size="9" font-weight="700">MAGNETRON</text>
+                                <text x="176" y="108" fill="#FACC15" font-family="JetBrains Mono" font-size="9">2.45 GHz</text>
+                            </svg>
+                        </div>
+
+                        <h2 class="font-display font-extrabold text-lg sm:text-xl leading-snug">
+                            Kok Bisa Microwave Panasin Makanan Tanpa Api atau Elemen Panas? Ini Rahasianya!
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                            Tabung <strong>Magnetron</strong> menembakkan gelombang mikro <strong>2,45 GHz</strong> yang memutar molekul dipol air 2,45 miliar kali per detik hingga timbul panas gesekan dielektrik.
+                        </p>
+
+                        <div class="mt-5 flex items-center gap-3">
+                            <button type="button" onclick="selectAndScrollToArticle('zmX4TO5eznI')"
+                                class="flex-1 py-3 px-4 rounded-2xl bg-mint-600 hover:bg-mint-500 text-white font-display font-bold text-xs sm:text-sm transition">
+                                Baca Bedah Lengkap
+                            </button>
+                            <a href="https://www.youtube.com/watch?v=zmX4TO5eznI" target="_blank" rel="noopener noreferrer"
+                               class="py-3 px-4 rounded-2xl border border-emerald-300 dark:border-cyan-500/30 hover:border-red-500 font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
+                                <span>YouTube</span>
+                                <span>↗</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== HORIZONTAL SLIDER KATALOG SHORTS (6 EPISODE) ==================== -->
+        <section id="katalog-shorts" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-emerald-200/80 dark:border-cyan-500/20">
+            <!-- Header & Search -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-7">
+                <div>
+                    <div class="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-mint-600 dark:text-emerald-400 mb-1.5">
+                        <span>// KATALOG VIDEO YOUTUBE SHORTS (@studiobongkaryt)</span>
+                    </div>
+                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
+                        Semua Episode Shorts & Pembahasannya
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1.5">
+                        Geser slider ke samping untuk melihat seluruh <strong>6 episode</strong> terbaru dari channel YouTube Studio Bongkar.
+                    </p>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative w-full lg:w-80">
+                    <input type="text" id="searchShortsInput" placeholder="Cari microwave, layar HP, kamera, nasi..."
+                        class="w-full pl-11 pr-4 py-3 rounded-2xl surface-card focus:border-mint-600 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-medium">
+                    <svg class="w-5 h-5 text-mint-600 dark:text-cyan-400 absolute left-3.5 top-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Filter Pills + Slider Controls Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <!-- Category Filter Pills -->
+                <div class="flex flex-wrap items-center gap-2" id="categoryFilterBar">
+                    <button type="button" data-cat="Semua" class="cat-pill px-4 py-2 rounded-xl font-display font-bold text-xs sm:text-sm bg-mint-600 text-white shadow-sm transition">
+                        Semua (6)
+                    </button>
+                    <button type="button" data-cat="Dapur" class="cat-pill px-4 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm surface-card transition">
+                        Dapur (2)
+                    </button>
+                    <button type="button" data-cat="Gadget" class="cat-pill px-4 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm surface-card transition">
+                        Gadget (2)
+                    </button>
+                    <button type="button" data-cat="Kesehatan" class="cat-pill px-4 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm surface-card transition">
+                        Kesehatan (2)
+                    </button>
+                </div>
+
+                <!-- Indicator Pill & Prev/Next Buttons -->
+                <div class="flex items-center gap-3 ml-auto">
+                    <span id="sliderIndicatorPill" class="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-full bg-mint-100 dark:bg-[#0E222B] border border-emerald-200 dark:border-cyan-500/20 font-mono text-xs font-semibold text-mint-700 dark:text-cyan-300">
+                        Menampilkan 6 Episode Shorts • Geser untuk melihat semua
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button id="sliderPrevBtn" type="button" aria-label="Geser Kiri"
+                            class="w-10 h-10 rounded-xl surface-card flex items-center justify-center font-bold text-base hover:bg-mint-600 hover:text-white disabled:opacity-40 disabled:pointer-events-none transition">
+                            ←
+                        </button>
+                        <button id="sliderNextBtn" type="button" aria-label="Geser Kanan"
+                            class="w-10 h-10 rounded-xl surface-card flex items-center justify-center font-bold text-base hover:bg-mint-600 hover:text-white disabled:opacity-40 disabled:pointer-events-none transition">
+                            →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Horizontal Scroll-Snap Carousel Track -->
+            <div id="shortsSliderTrack" class="shorts-track">
+                <!-- Slides rendered via JS -->
+            </div>
+
+            <!-- Pagination Dots -->
+            <div id="sliderDots" class="flex items-center justify-center gap-2 mt-4">
+                <!-- Dots rendered via JS -->
+            </div>
+
+            <!-- Empty Search State -->
+            <div id="shortsEmptyState" class="hidden text-center py-14 rounded-3xl border-2 border-dashed border-emerald-300 dark:border-cyan-500/30 mt-4">
+                <p class="font-display font-bold text-lg">Tidak ada video Shorts yang cocok</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Coba kata kunci lain seperti "Microwave", "Layar", "Kamera", "Rice Cooker", "Termometer", atau "Smartwatch".</p>
+            </div>
+        </section>
+
+        <!-- ==================== RUANG BACA & BEDAH TEKNIS (INTERACTIVE ARTICLE READER) ==================== -->
+        <section id="bedah-artikel" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-emerald-200/80 dark:border-cyan-500/20">
+            <div class="mb-8">
+                <div class="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-brand-cyan dark:text-cyan-300 mb-1.5">
+                    <span>// RUANG BACA & BEDAH TEKNIS MENDALAM</span>
+                </div>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
+                    Artikel Lengkap, Diagram Komponen & Sumber Ilmiah
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1.5">
+                    Pilih episode di bawah untuk membaca penjelasan sains lengkap di balik video Shorts beserta simulasi fisika dan daftar referensinya.
+                </p>
+            </div>
+
+            <!-- Episode Selector Tabs (All 6 Episodes) -->
+            <div id="articleSelectorTabs" class="flex gap-2.5 overflow-x-auto pb-3 mb-6">
+                <!-- Tabs rendered via JS -->
+            </div>
+
+            <!-- Main Inline Article Container -->
+            <div id="inlineArticleContainer" class="surface-card rounded-3xl p-5 sm:p-8 lg:p-10 shadow-xl">
+                <!-- Full Article Content Rendered Dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== FORM REQUEST BENDA UNTUK DIBONGKAR ==================== -->
+        <section id="request-benda" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="surface-card rounded-3xl p-6 sm:p-10 shadow-lg">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-5 space-y-3">
+                        <span class="inline-block px-3 py-1 rounded-xl bg-amber-400/20 text-amber-700 dark:text-brand-gold font-mono text-xs font-bold">
+                            💡 USULKAN EPISODE SHORTS BERIKUTNYA
+                        </span>
+                        <h3 class="font-display text-2xl sm:text-3xl font-extrabold">
+                            Benda Apa Lagi yang Harus Kita Bongkar?
+                        </h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Tulis benda sehari-hari yang membuatmu penasaran. Ide terpilih akan dibuatkan animasi 3D di YouTube Shorts <strong>@studiobongkaryt</strong> beserta artikel bedah sains lengkapnya di halaman ini!
+                        </p>
+                    </div>
+
+                    <form id="requestBendaForm" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="reqObjectInput" class="block font-mono text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">NAMA BENDA / ALAT</label>
+                            <input type="text" id="reqObjectInput" required placeholder="Contoh: Earbuds ANC, Kartu E-Toll RFID, Kompor Induksi..."
+                                class="w-full px-4 py-3 rounded-2xl bg-mint-50/70 dark:bg-[#07141A] border border-emerald-200 dark:border-cyan-500/30 focus:border-mint-600 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="reqDetailInput" class="block font-mono text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">HAL YANG INGIN DIBEDAH</label>
+                            <input type="text" id="reqDetailInput" required placeholder="Contoh: Bagaimana cara meredam suara bising luar?"
+                                class="w-full px-4 py-3 rounded-2xl bg-mint-50/70 dark:bg-[#07141A] border border-emerald-200 dark:border-cyan-500/30 focus:border-mint-600 outline-none text-sm">
+                        </div>
+                        <div class="sm:col-span-2 flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                            <span id="reqFormFeedback" class="text-xs font-semibold text-mint-600 dark:text-emerald-400"></span>
+                            <button type="submit"
+                                class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-mint-600 to-brand-cyan hover:from-mint-500 hover:to-cyan-500 text-white font-display font-bold text-sm shadow-md transition">
+                                Kirim Usulan ke Studio Bongkar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-emerald-200/80 dark:border-cyan-500/20 bg-white/90 dark:bg-[#07141A]/95 backdrop-blur-lg mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="space-y-1 text-center md:text-left">
+                <div class="flex items-center justify-center md:justify-start gap-2.5">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-[#0F172A] border border-brand-gold font-display font-extrabold text-xs text-brand-gold">
+                        STUDIO BONGKAR
+                    </span>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+                        Bedah Cara Kerja Benda Sehari-hari
+                    </span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                    Transparansi Sumber: Setiap artikel disusun berdasarkan naskah resmi YouTube Shorts <strong>@studiobongkaryt</strong> serta literatur fisika, teknik elektro, dan standar industri terkait.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-4 text-xs sm:text-sm font-display font-bold shrink-0">
+                <a href="https://www.youtube.com/@studiobongkaryt" target="_blank" rel="noopener noreferrer"
+                   class="text-red-600 dark:text-red-400 hover:underline flex items-center gap-1">
+                    <span>youtube.com/@studiobongkaryt</span>
+                    <span>↗</span>
+                </a>
+                <span class="text-slate-300 dark:text-slate-700">|</span>
+                <span class="font-mono text-xs text-slate-500 dark:text-slate-400">© 2026 Studio Bongkar</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== FULL-SCREEN ARTICLE MODAL ==================== -->
+    <div id="articleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
+        <div class="relative w-full max-w-5xl rounded-3xl surface-card shadow-2xl overflow-hidden my-auto max-h-[93vh] flex flex-col">
+            <!-- Modal Top Bar -->
+            <div class="px-5 py-4 border-b border-emerald-200/80 dark:border-cyan-500/20 flex items-center justify-between gap-4 bg-mint-50 dark:bg-[#07141A]">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="modalEpTag" class="px-3 py-1 rounded-xl bg-mint-600 text-white font-mono font-bold text-xs shrink-0">
+                        EP #01
+                    </span>
+                    <h3 id="modalHeaderTitle" class="font-display font-extrabold text-sm sm:text-lg truncate">
+                        Judul Episode
+                    </h3>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="modalYoutubeDirectBtn" href="https://www.youtube.com/@studiobongkaryt" target="_blank" rel="noopener noreferrer"
+                       class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-display font-bold text-xs transition">
+                        <span>Tonton di YouTube</span>
+                        <span>↗</span>
+                    </a>
+                    <button id="closeArticleModalBtn" type="button" aria-label="Tutup Modal"
+                        class="p-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-rose-500 hover:text-white transition">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body (Populated with identical rich article layout) -->
+            <div id="modalArticleBody" class="p-5 sm:p-8 overflow-y-auto">
+                <!-- Rendered dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION DATA & LOGIC ==================== -->
+    <script>
+        // 1. EXACT SYNCED DATABASE: ALL 6 PUBLISHED YOUTUBE SHORTS FROM @studiobongkaryt
+        const EPISODES = [
+            {
+                id: 'zmX4TO5eznI',
+                epNumber: 'EP #06 (Terbaru)',
+                shortTitle: 'Microwave Tanpa Api',
+                title: 'Kok Bisa Microwave Panasin Makanan Tanpa Api atau Elemen Panas? Ini Rahasianya! #shorts',
+                url: 'https://www.youtube.com/watch?v=zmX4TO5eznI',
+                embedUrl: 'https://www.youtube.com/embed/zmX4TO5eznI',
+                publishedDate: '13 Des 2026',
+                duration: '01:05',
+                views: '1.431',
+                likes: '29',
+                category: 'Dapur',
+                hookSummary: 'Tabung Magnetron menembakkan gelombang mikro 2,45 GHz yang memutar molekul dipol air 2,45 miliar kali per detik hingga timbul panas gesekan dielektrik.',
+                myth: 'Microwave memasak makanan memakai radiasi nuklir berbahaya atau memanaskan dari bagian paling tengah makanan terlebih dahulu secara ajaib.',
+                fact: 'Microwave menggunakan gelombang elektromagnetik non-ionisasi berfrekuensi 2,45 GHz dari tabung Magnetron. Gelombang ini menembus sekitar 1–2 cm lapisan luar makanan dan menggetarkan molekul air (dipol listrik) hingga menghasilkan panas gesekan (dielectric heating).',
+                timeline: [
+                    { time: '00:00', text: 'Hook: Tanpa api, tanpa bara, kok nasi dingin di microwave bisa mengepul panas?' },
+                    { time: '00:15', text: 'Bongkar casing: Mengenal tabung Magnetron & pemandu gelombang (Waveguide).' },
+                    { time: '00:30', text: 'Animasi mikroskopis: Molekul air H₂O berputar 2,45 miliar kali tiap detik.' },
+                    { time: '00:45', text: 'Alasan piring kaca harus berputar (menghindari titik dingin standing wave).' },
+                    { time: '00:55', text: 'Kenapa wadah logam memercikkan bunga api listrik di dalam microwave.' }
+                ],
+                articleHeading: 'Pemanasan Dielektrik 2,45 GHz & Cara Kerja Tabung Magnetron',
+                paragraphs: [
+                    'Berbeda dengan kompor gas atau oven konvensional yang memanaskan udara di sekitar makanan dari luar ke dalam secara konduksi, oven microwave bekerja dengan mengirimkan energi gelombang elektromagnetik langsung ke molekul di dalam makanan. Komponen jantungnya adalah tabung vakum bertegangan tinggi bernama Magnetron yang mengubah energi listrik rumah tangga menjadi gelombang mikro pada frekuensi standar 2,45 Gigahertz (panjang gelombang sekitar 12,2 cm).',
+                    'Molekul air (H₂O) bersifat polar (dipol listrik), artinya sisi atom oksigennya bermuatan sedikit negatif sedangkan kedua sisi atom hidrogennya bermuatan sedikit positif. Ketika gelombang mikro 2,45 GHz melewati makanan melalui saluran logam bernama Waveguide, medan listriknya berbalik arah sebanyak 4,9 miliar kali setiap detik. Molekul-molekul air pun dipaksa berputar bolak-balik mengikuti perubahan kutub medan listrik tersebut.',
+                    'Gerakan rotasi super cepat antar-molekul air, lemak, dan gula yang saling berdesakan ini menciptakan energi kinetik dan gesekan molekuler (dielectric loss) yang seketika berubah menjadi panas. Sementara itu, piring putar (turntable) di dasar ruang masak bertugas menggeser posisi makanan melewati pola gelombang berdiri (standing wave) agar tidak ada bagian yang terlalu panas (hotspot) maupun tetap dingin.'
+                ],
+                specs: [
+                    { label: 'Frekuensi Gelombang', value: '2,45 GHz' },
+                    { label: 'Panjang Gelombang', value: '± 12,24 cm' },
+                    { label: 'Penetrasi Gelombang', value: '1,5 – 2,5 cm' }
+                ],
+                workflow: [
+                    'Transformator tegangan tinggi menaikkan tegangan listrik AC menjadi sekitar 4.000 Volt untuk menyuplai tabung Magnetron.',
+                    'Magnetron memancarkan gelombang elektromagnetik 2,45 GHz melalui antena kecil ke saluran logam Waveguide.',
+                    'Kipas pengaduk (stirrer) dan dinding logam ruang oven memantulkan gelombang ke segala arah.',
+                    'Molekul dipol air dalam makanan berosilasi mengikuti medan listrik gelombang mikro dan menghasilkan panas gesekan.',
+                    'Piring kaca berputar meratakan distribusi energi panas ke seluruh permukaan makanan.'
+                ],
+                tips: [
+                    'Tutup makanan dengan penutup khusus microwave berventilasi agar uap air terperangkap dan makanan tidak kering.',
+                    'Aduk makanan berkuah di tengah waktu pemanasan karena gelombang mikro hanya menembus sekitar 2 cm dari permukaan.',
+                    'Jangan pernah memasukkan sendok logam atau aluminium foil berujung tajam karena elektron bebas di logam memicu loncatan bunga api (arcing).'
+                ],
+                hotspots: [
+                    { code: 'PART-01', name: 'Tabung Magnetron', detail: 'Tabung vakum bermagnet permanen yang mengubah listrik tegangan tinggi menjadi gelombang mikro 2,45 GHz.' },
+                    { code: 'PART-02', name: 'Saluran Waveguide', detail: 'Terowongan logam persegi yang mengarahkan gelombang mikro dari antena magnetron masuk ke ruang masak.' },
+                    { code: 'PART-03', name: 'Kisi Jaring Pintu (Faraday)', detail: 'Pelat logam berlubang kecil (< 2 mm) di kaca pintu yang memantulkan gelombang mikro tetap di dalam namun meloloskan cahaya tampak.' },
+                    { code: 'PART-04', name: 'Piring Putar (Turntable)', detail: 'Motor sinkron lambat yang memutar makanan melewati titik simpul dan puncak gelombang berdiri.' }
+                ],
+                sources: [
+                    { type: 'Video Primer', citation: 'Studio Bongkar (@studiobongkaryt). "Kok Bisa Microwave Panasin Makanan Tanpa Api atau Elemen Panas? Ini Rahasianya!" YouTube Shorts (ID: zmX4TO5eznI), 13 Desember 2026.', url: 'https://www.youtube.com/watch?v=zmX4TO5eznI' },
+                    { type: 'Buku Teknik', citation: 'Pozar, David M. Microwave Engineering (4th Edition). John Wiley & Sons — Bab Dielectric Heating & Cavity Magnetrons.', url: 'https://www.wiley.com' },
+                    { type: 'Standar Fisika', citation: 'IEEE Std C95.1 & ITU Radio Regulations — Alokasi Frekuensi ISM Band 2.45 GHz untuk Peralatan Pemanas Dielektrik.', url: 'https://standards.ieee.org' }
+                ]
+            },
+            {
+                id: 'vR6W7qTa1tg',
+                epNumber: 'EP #05',
+                shortTitle: 'Layar Sentuh Kapasitif HP',
+                title: 'Bukan Karena Ditekan! Ternyata Begini Cara Layar HP Tahu Sentuhan Jarimu! #shorts',
+                url: 'https://www.youtube.com/watch?v=vR6W7qTa1tg',
+                embedUrl: 'https://www.youtube.com/embed/vR6W7qTa1tg',
+                publishedDate: '12 Des 2026',
+                duration: '01:07',
+                views: '1.241',
+                likes: '38',
+                category: 'Gadget',
+                hookSummary: 'Di balik kaca layar smartphone terdapat jaring mikroskopis Indium Tin Oxide (ITO) yang mendeteksi perubahan medan elektrostatis dari muatan listrik tubuhmu.',
+                myth: 'Layar smartphone modern mendeteksi sentuhan karena tekanan fisik jari yang menekan lapisan kaca hingga menyentuh sirkuit di bawahnya.',
+                fact: 'Smartphone menggunakan teknologi Projected Capacitive Touch (PCT). Tubuh manusia bersifat konduktif; saat jari mendekati kaca, jari menyerap sebagian medan elektrostatis pada kisi elektroda transparan ITO sehingga chip pengontrol langsung menghitung koordinat X-Y.',
+                timeline: [
+                    { time: '00:00', text: 'Hook: Kenapa layar HP tidak merespons saat disentuh ujung pensil kayu atau sarung tangan tebal?' },
+                    { time: '00:15', text: 'Bongkar lapisan kaca: Kisi berlian transparan Indium Tin Oxide (ITO).' },
+                    { time: '00:30', text: 'Animasi medan elektrostatis: Muatan listrik jari mencuri kapasitansi di titik temu X-Y.' },
+                    { time: '00:45', text: 'Alasan fitur Multi-Touch (cubit zoom 2–10 jari) bisa bekerja bersamaan.' },
+                    { time: '00:55', text: 'Kenapa tetesan air hujan di layar membuat sentuhan jadi kacau (ghost touch).' }
+                ],
+                articleHeading: 'Kisi Elektroda Transparan ITO & Teknologi Projected Capacitive (Mutual Capacitance)',
+                paragraphs: [
+                    'Layar sentuh resistif generasi lama memang membutuhkan tekanan fisik agar dua lapisan plastik penghantar saling bersentuhan. Namun seluruh smartphone modern memakai layar Projected Capacitive (PCAP). Di bawah lapisan kaca pelindung Gorilla Glass tertanam dua lapisan elektroda transparan yang tersusun saling tegak lurus membentuk matriks baris (sumbu X) dan kolom (sumbu Y).',
+                    'Elektroda ini terbuat dari material keramik semikonduktor bernama Indium Tin Oxide (ITO) yang memiliki sifat unik: hampir 90% transparan terhadap cahaya tampak namun tetap mampu menghantarkan arus listrik. Di setiap titik perpotongan baris dan kolom terbentuk kapasitor mikroskopis yang menyimpan medan elektrostatis lemah.',
+                    'Karena tubuh manusia mengandung cairan elektrolit dan garam, ujung jari kita bertindak sebagai konduktor listrik. Begitu ujung jari menyentuh kaca, sebagian kecil muatan elektrostatis mengalir ke jari sehingga nilai kapasitansi pada titik perpotongan X-Y tersebut turun drastis. Chip Touch Controller memindai seluruh kisi layar hingga ratusan kali per detik (touch sampling rate 120Hz–240Hz) untuk melacak koordinat hingga 10 jari sekaligus secara presisi.'
+                ],
+                specs: [
+                    { label: 'Material Elektroda', value: 'Indium Tin Oxide' },
+                    { label: 'Transparansi Optik', value: '> 90%' },
+                    { label: 'Touch Sampling Rate', value: '120 – 240 Hz' }
+                ],
+                workflow: [
+                    'Touch Controller mengirim sinyal tegangan bolak-balik frekuensi tinggi ke jalur elektroda pemancar (Tx).',
+                    'Medan elektrostatis terbentuk di setiap persimpangan matriks menuju jalur penerima (Rx).',
+                    'Ujung jari manusia menyentuh permukaan kaca dan menyerap sebagian garis medan listrik.',
+                    'Penurunan muatan kapasitansi terdeteksi pada titik koordinat (X, Y) spesifik.',
+                    'Prosesor menghitung titik pusat sentuhan dan mengirim perintah ke sistem operasi dalam hitungan milidetik.'
+                ],
+                tips: [
+                    'Gunakan sarung tangan dengan ujung benang perak/tembaga konduktif saat berkendara agar medan elektrostatis tetap terhubung.',
+                    'Segera keringkan layar yang terkena percikan air karena air juga bersifat konduktif dan dapat memicu sentuhan acak.',
+                    'Gunakan charger asli ber-grounding baik; charger berkualitas buruk menimbulkan noise frekuensi tinggi yang mengganggu sensor kapasitif.'
+                ],
+                hotspots: [
+                    { code: 'PART-01', name: 'Kaca Pelindung (Cover Glass)', detail: 'Kaca aluminosilikat tahan gores yang menjadi isolator dielektrik antara jari dan elektroda.' },
+                    { code: 'PART-02', name: 'Lapisan Kisi ITO (Sumbu X & Y)', detail: 'Jaring mikroskopis Indium Tin Oxide transparan pembentuk ribuan kapasitor mikro.' },
+                    { code: 'PART-03', name: 'IC Touch Controller', detail: 'Chip khusus yang memindai perubahan kapasitansi ratusan kali per detik dan menyaring noise.' },
+                    { code: 'PART-04', name: 'Panel Display OLED/LCD', detail: 'Lapisan penghasil gambar yang berada tepat di bawah sensor sentuh.' }
+                ],
+                sources: [
+                    { type: 'Video Primer', citation: 'Studio Bongkar (@studiobongkaryt). "Bukan Karena Ditekan! Ternyata Begini Cara Layar HP Tahu Sentuhan Jarimu!" YouTube Shorts (ID: vR6W7qTa1tg), 12 Desember 2026.', url: 'https://www.youtube.com/watch?v=vR6W7qTa1tg' },
+                    { type: 'Buku Teknis', citation: 'Barrett, Gary & Omote, Ryomei. "Projected-Capacitive Touch Technology." Information Display, Vol. 26, No. 3 — Society for Information Display (SID).', url: 'https://www.sid.org' },
+                    { type: 'Referensi Material', citation: 'Walker, Geoff. "A Review of Technologies for Sensing Contact Location on the Surface of a Display." Journal of the SID.', url: 'https://onlinelibrary.wiley.com' }
+                ]
+            },
+            {
+                id: '5Qca_R6h054',
+                epNumber: 'EP #04',
+                shortTitle: 'Kamera Periskop & VCM HP',
+                title: 'Tanpa Lensa Panjang! Ternyata Cahayanya Dibelokkan di Dalam Kamera HP Tipis! #shorts',
+                url: 'https://www.youtube.com/watch?v=5Qca_R6h054',
+                embedUrl: 'https://www.youtube.com/embed/5Qca_R6h054',
+                publishedDate: '11 Des 2026',
+                duration: '01:11',
+                views: '1.240',
+                likes: '24',
+                category: 'Gadget',
+                hookSummary: 'Untuk mendapatkan jarak fokus (focal length) panjang di bodi HP setebal 8 mm, prisma optik membelokkan cahaya 90° secara horizontal lalu digerakkan oleh Voice Coil Motor (VCM).',
+                myth: 'Zoom 5x pada kamera smartphone tipis dihasilkan hanya dengan memotong gambar (digital crop) atau lensa keluar-masuk seperti kamera saku lama.',
+                fact: 'Smartphone flagship memakai sistem Lensa Periskop. Cahaya masuk melalui prisma segitiga yang membelokkan berkas cahaya 90 derajat menyusuri panjang bodi HP, sementara kumparan elektromagnetik VCM menggeser elemen lensa dengan presisi mikrometer.',
+                timeline: [
+                    { time: '00:00', text: 'Hook: Kamera DSLR butuh moncong lensa panjang untuk zoom, kok HP setipis 8 mm bisa?' },
+                    { time: '00:15', text: 'Bongkar modul kamera: Mengenal Prisma Pemantul 90° seperti periskop kapal selam.' },
+                    { time: '00:30', text: 'Animasi jalur cahaya: Pemantulan Internal Sempurna menuju rangkaian lensa horizontal.' },
+                    { time: '00:45', text: 'Cara kerja Voice Coil Motor (VCM) menggerakkan lensa untuk fokus & stabilisasi OIS.' },
+                    { time: '00:55', text: 'Perbedaan Optical Zoom sejati vs Digital Zoom yang pecah.' }
+                ],
+                articleHeading: 'Optik Periskop Pemantulan Internal Sempurna & Aktuator Voice Coil Motor (VCM)',
+                paragraphs: [
+                    'Dalam hukum optika dasar, untuk memperbesar objek jauh secara optik (Optical Zoom) tanpa menurunkan ketajaman gambar, dibutuhkan jarak fisik yang cukup jauh antara lensa depan dan sensor gambar (focal length). Jika disusun tegak lurus seperti kamera biasa, modul kamera zoom 5x akan menonjol keluar lebih dari 2 sentimeter dari punggung smartphone.',
+                    'Para insinyur optik memecahkan batas fisika ini dengan mengadaptasi prinsip periskop kapal selam. Cahaya yang masuk melalui kaca luar kamera langsung menemui sebuah prisma optik bersudut 45 derajat. Memanfaatkan fenomena Pemantulan Internal Sempurna (Total Internal Reflection), prisma membelokkan berkas cahaya tepat 90 derajat agar bergerak menyamping (horizontal) sejajar dengan tipisnya bodi smartphone.',
+                    'Di sepanjang jalur horizontal ini berjejer beberapa elemen lensa kaca dan plastik presisi yang digerakkan oleh Voice Coil Motor (VCM). VCM bekerja berdasarkan Gaya Lorentz: gulungan kawat tembaga super halus yang mengelilingi dudukan lensa diberi arus listrik terkendali di dekat magnet permanen, sehingga lensa bergeser maju-mundur dalam hitungan mikrometer untuk mengunci fokus otomatis (autofocus) maupun meredam getaran tangan (Optical Image Stabilization).'
+                ],
+                specs: [
+                    { label: 'Sudut Pembelokan', value: '90° (Prisma 45°)' },
+                    { label: 'Presisi Aktuator VCM', value: '± 1 – 2 µm' },
+                    { label: 'Zoom Optik Periskop', value: '3x – 10x Optik' }
+                ],
+                workflow: [
+                    'Berkas cahaya objek jauh masuk tegak lurus melewati kaca pelindung kamera belakang.',
+                    'Prisma optik memantulkan cahaya 90° secara horizontal ke dalam lorong modul kamera.',
+                    'Voice Coil Motor (VCM) menggeser susunan lensa maju-mundur menggunakan gaya elektromagnetik.',
+                    'Aktuator OIS menggerakkan prisma atau sensor untuk mengompensasi guncangan tangan.',
+                    'Cahaya terfokus jatuh tepat pada piksel sensor CMOS untuk direkam menjadi foto tajam.'
+                ],
+                tips: [
+                    'Saat memotret objek jauh di kondisi cahaya redup, pastikan pencahayaan cukup karena lensa periskop memiliki bukaan (aperture) lebih kecil daripada kamera utama.',
+                    'Hindari mendekatkan magnet neodymium kuat tepat di atas modul kamera belakang karena dapat mengganggu posisi kumparan VCM dan OIS.',
+                    'Bersihkan kaca luar lensa periskop dari sidik jari agar cahaya tidak mengalami pantulan kabut (flare) sebelum masuk ke prisma.'
+                ],
+                hotspots: [
+                    { code: 'PART-01', name: 'Prisma Optik 45°', detail: 'Kaca optik berindeks bias tinggi yang membelokkan jalur cahaya 90° secara horizontal.' },
+                    { code: 'PART-02', name: 'Susunan Lensa Telefoto', detail: 'Kelompok 4–6 elemen lensa asferis yang memusatkan cahaya untuk pembesaran optik murni.' },
+                    { code: 'PART-03', name: 'Voice Coil Motor (VCM)', detail: 'Kumparan elektromagnetik & magnet permanen penggerak lensa fokus dengan presisi mikron.' },
+                    { code: 'PART-04', name: 'Sensor Gambar CMOS', detail: 'Chip penangkap foton yang dipasang vertikal di ujung lorong modul periskop.' }
+                ],
+                sources: [
+                    { type: 'Video Primer', citation: 'Studio Bongkar (@studiobongkaryt). "Tanpa Lensa Panjang! Ternyata Cahayanya Dibelokkan di Dalam Kamera HP Tipis!" YouTube Shorts (ID: 5Qca_R6h054), 11 Desember 2026.', url: 'https://www.youtube.com/watch?v=5Qca_R6h054' },
+                    { type: 'Jurnal Optik', citation: 'SPIE Optical Engineering — "Folded Optics and Periscope Telephoto Lens Design for Ultra-Thin Mobile Devices."', url: 'https://spie.org' },
+                    { type: 'Referensi Aktuator', citation: 'IEEE Transactions on Magnetics — "Design and Control of Voice Coil Motors (VCM) for Smartphone Autofocus and OIS."', url: 'https://ieeexplore.ieee.org' }
+                ]
+            },
+            {
+                id: 'haC_sH5b1Ro',
+                epNumber: 'EP #03',
+                shortTitle: 'Rice Cooker Otomatis',
+                title: 'Kok Bisa Rice Cooker Tahu Nasi Sudah Matang Tanpa Sensor Kamera? Ternyata Ini Rahasianya! #shorts',
+                url: 'https://www.youtube.com/watch?v=haC_sH5b1Ro',
+                embedUrl: 'https://www.youtube.com/embed/haC_sH5b1Ro',
+                publishedDate: '10 Des 2026',
+                duration: '01:08',
+                views: '1.761',
+                likes: '47',
+                category: 'Dapur',
+                hookSummary: 'Tanpa chip komputer atau sensor uap sekalipun, rice cooker klasik memanfaatkan hukum titik didih air 100°C dan kehilangan sifat magnet ferit pada Titik Curie (~103°C).',
+                myth: 'Di bagian dalam rice cooker terdapat penghitung waktu (timer) tersembunyi atau sensor kamera/uap yang mendeteksi tingkat kematangan butiran beras.',
+                fact: 'Rice cooker mekanis bekerja murni mengandalkan Termostat Magnetik. Selama masih ada air, suhu panci tertahan di 100°C. Begitu air habis terserap beras, suhu melonjak melewati 103°C (Titik Curie magnet ferit), membuat magnet kehilangan daya tariknya dan pegas melontarkan tuas ke mode Warm.',
+                timeline: [
+                    { time: '00:00', text: 'Hook: Bunyi "KLIK!" paling ikonik di dapur saat nasi matang pas tanpa gosong!' },
+                    { time: '00:15', text: 'Bongkar bagian bawah panci: Kapsul pegas dan magnet permanen di tengah pelat pemanas.' },
+                    { time: '00:30', text: 'Hukum Fisika Kalor Laten: Kenapa suhu air mendidih tidak pernah melewati 100°C.' },
+                    { time: '00:45', text: 'Fenomena Titik Curie (103°C): Momen domain magnetik acak dan pegas memutus sakelar.' },
+                    { time: '00:55', text: 'Perpindahan otomatis dari pemanas utama 400W ke pemanas Warm 45W.' }
+                ],
+                articleHeading: 'Hukum Titik Didih Air 100°C & Pelepasan Magnet Ferit pada Suhu Curie',
+                paragraphs: [
+                    'Mekanisme otomatis rice cooker yang diciptakan di Jepang pada tahun 1955 adalah mahakarya fisika terapan yang sangat sederhana namun nyaris mustahil gagal. Di bagian tengah piringan pemanas bawah terdapat sebuah silinder logam berperekat pegas yang berisi magnet ferit khusus (ferromagnetic thermal reed).',
+                    'Saat kamu menekan tombol "Cook" ke bawah, tuas mekanis mendorong magnet tersebut menempel erat pada bagian bawah panci aluminium (inner pot), sekaligus menutup kontak sakelar listrik utama berdaya tinggi (sekitar 350W–500W). Selama air dan beras dipanaskan, suhu panci naik hingga mencapai 100°C. Berdasarkan hukum termodinamika (kalor laten penguapan), selama masih ada fase air cair di dalam panci, seluruh energi panas dipakai untuk mengubah air menjadi uap sehingga suhu dasar panci tidak akan pernah melebihi 100°C.',
+                    'Begitu seluruh air habis terserap oleh pati beras dan menguap, tidak ada lagi media penyerap kalor laten. Suhu dasar panci pun langsung melonjak cepat melewati 103°C. Magnet ferit di dalam sensor tersebut dirancang memiliki Suhu Curie (Curie Point) tepat di angka 103°C–105°C. Pada suhu ini, getaran termal atom mengacaukan kesejajaran kutub magnetik sehingga magnet seketika kehilangan daya tariknya—pegas pun melontarkan tuas dengan bunyi "Klik!" dan mengalihkan arus ke pemanas kecil mode Warm.'
+                ],
+                specs: [
+                    { label: 'Suhu Didih Air', value: '100,0 °C' },
+                    { label: 'Suhu Curie Magnet', value: '103 – 105 °C' },
+                    { label: 'Daya Cook vs Warm', value: '400W vs 45W' }
+                ],
+                workflow: [
+                    'Tuas Cook ditekan → magnet menempel pada pelat tengah dan menutup sakelar elemen pemanas utama.',
+                    'Elemen pemanas memanaskan panci dan air hingga mendidih konstan di suhu 100°C.',
+                    'Beras mengembang menyerap air dan sisa air berubah menjadi uap.',
+                    'Air habis → suhu dasar panci melonjak dari 100°C melewati 103°C.',
+                    'Magnet mencapai Titik Curie dan kehilangan kemagnetan → pegas mendorong tuas ke mode Warm.'
+                ],
+                tips: [
+                    'Pastikan dasar luar panci bersih dari butiran nasi kering dan tetesan air agar menempel rata pada kapsul magnet tengah.',
+                    'Hindari menjatuhkan inner pot karena dasar panci yang penyok menciptakan celah udara sehingga sensor magnet lambat mendeteksi panas.',
+                    'Setelah tuas berpindah ke Warm, biarkan tertutup 10 menit sebelum diaduk agar uap sisa menyempurnakan tekstur nasi.'
+                ],
+                hotspots: [
+                    { code: 'PART-01', name: 'Panci Inner Pot Aluminium', detail: 'Konduktor panas merata yang menekan pegas sensor tengah saat terisi beras dan air.' },
+                    { code: 'PART-02', name: 'Elemen Pemanas Utama', detail: 'Tabung pemanas melingkar 400W yang mentransfer panas secara konduksi ke dasar panci.' },
+                    { code: 'PART-03', name: 'Kapsul Magnet Curie (103°C)', detail: 'Magnet ferit khusus yang kehilangan sifat tarik-menarik begitu suhu melewati 103°C.' },
+                    { code: 'PART-04', name: 'Pegas & Sakelar Cook/Warm', detail: 'Mekanisme jungkat-jungkit yang memutus daya Cook dan menyalakan elemen penghangat Warm.' }
+                ],
+                sources: [
+                    { type: 'Video Primer', citation: 'Studio Bongkar (@studiobongkaryt). "Kok Bisa Rice Cooker Tahu Nasi Sudah Matang Tanpa Sensor Kamera? Ternyata Ini Rahasianya!" YouTube Shorts (ID: haC_sH5b1Ro), 10 Desember 2026.', url: 'https://www.youtube.com/watch?v=haC_sH5b1Ro' },
+                    { type: 'Buku Material', citation: 'Callister, William D. Materials Science and Engineering: An Introduction (10th Ed.). Wiley — Bab Magnetic Properties & Curie Temperature.', url: 'https://www.wiley.com' },
+                    { type: 'Sejarah Rekayasa', citation: 'IEEE History Center / Toshiba Science Museum — "Automatic Electric Rice Cooker & Curie-Point Thermostat Mechanism (1955)."', url: 'https://ethw.org' }
+                ]
+            },
+            {
+                id: 'IDUwlDA_RBE',
+                epNumber: 'EP #02',
+                shortTitle: 'Termometer Tembak IR',
+                title: 'Bukan Pakai Laser! Ternyata Begini Cara Termometer Tembak Ukur Suhu Tanpa Sentuh Kulit! #shorts',
+                url: 'https://www.youtube.com/watch?v=IDUwlDA_RBE',
+                embedUrl: 'https://www.youtube.com/embed/IDUwlDA_RBE',
+                publishedDate: '9 Des 2026',
+                duration: '01:00',
+                views: '1.571',
+                likes: '46',
+                category: 'Kesehatan',
+                hookSummary: 'Termometer tembak tidak memancarkan sinar ke dahimu—justru tubuhmulah yang memancarkan gelombang inframerah, lalu difokuskan Lensa Fresnel ke sensor Thermopile.',
+                myth: 'Termometer tembak menembakkan sinar laser atau radiasi berbahaya ke dalam dahi untuk memindai suhu otak.',
+                fact: 'Termometer inframerah bekerja secara PASIF (menerima radiasi). Berdasarkan Hukum Stefan-Boltzmann, kulit manusia memancarkan radiasi inframerah (8–14 µm) yang dikumpulkan Lensa Fresnel menuju chip Thermopile.',
+                timeline: [
+                    { time: '00:00', text: 'Hook: Banyak yang takut ditembak thermo gun ke dahi—padahal alat ini tidak menembakkan apa-apa!' },
+                    { time: '00:15', text: 'Bongkar moncong sensor: Lensa Fresnel polietilena dan tabung pemandu berlapis emas.' },
+                    { time: '00:30', text: 'Radiasi Benda Hitam: Tubuh manusia bersuhu 36,5°C memancarkan sinar inframerah 8–14 µm.' },
+                    { time: '00:45', text: 'Efek Seebeck di dalam sensor Thermopile mengubah panas jadi tegangan mikrovolt.' },
+                    { time: '00:55', text: 'Kenapa jarak tembak wajib 3–5 cm (rasio Distance-to-Spot).' }
+                ],
+                articleHeading: 'Radiasi Inframerah Tubuh, Lensa Fresnel & Efek Seebeck pada Sensor Thermopile',
+                paragraphs: [
+                    'Dalam ilmu fisika termal, setiap benda dengan suhu di atas nol mutlak (-273,15°C) memancarkan gelombang elektromagnetik inframerah sebanding dengan pangkat empat suhu mutlaknya (Hukum Stefan-Boltzmann). Tubuh manusia pada suhu normal 36,5°C memancarkan energi panas dalam spektrum inframerah jauh dengan panjang gelombang sekitar 8 hingga 14 mikrometer—gelombang yang tidak terlihat mata manusia.',
+                    'Ketika pelatuk termometer tembak ditekan, alat ini sama sekali tidak memancarkan sinar pengukur ke tubuh. Jika terdapat titik cahaya merah pada beberapa model, itu hanyalah LED penunjuk arah (laser pointer berdaya sangat rendah) untuk membantu membidik titik pengukuran. Moncong termometer justru berfungsi sebagai "teleskop penerima panas".',
+                    'Gelombang inframerah dari kulit dahi melewati Lensa Fresnel berbahan polietilena khusus yang memfokuskannya ke dalam tabung logam berlapis emas menuju sensor Thermopile. Di dalam chip Thermopile terdapat puluhan sambungan dua jenis logam berbeda (termokopel mikro). Ketika penyerap hitam pada sensor menghangat terkena inframerah, perbedaan suhu memicu Efek Seebeck—menghasilkan tegangan listrik beberapa puluh mikrovolt yang dikonversi mikrokontroler menjadi angka derajat Celcius dalam 0,5 detik.'
+                ],
+                specs: [
+                    { label: 'Panjang Gelombang IR', value: '8 – 14 µm' },
+                    { label: 'Jarak Ukur Optimal', value: '3 – 5 cm' },
+                    { label: 'Waktu Pembacaan', value: '< 0,5 Detik' }
+                ],
+                workflow: [
+                    'Permukaan kulit dahi memancarkan radiasi inframerah alami sesuai suhu tubuh.',
+                    'Lensa Fresnel di ujung moncong memfokuskan sinar inframerah ke bagian tengah sensor.',
+                    'Lapisan penyerap pada chip Thermopile menangkap energi IR sehingga suhunya naik tipis.',
+                    'Efek Seebeck pada deretan termokopel menghasilkan sinyal tegangan mikrovolt (µV).',
+                    'Sensor suhu lingkungan (NTC thermistor) mengoreksi suhu ruangan agar hasil akurat di layar LCD.'
+                ],
+                tips: [
+                    'Bidik bagian tengah dahi pada jarak 3–5 cm; menembak dari jarak 20 cm membuat area pandang melebar dan ikut membaca suhu ruangan ber-AC.',
+                    'Pastikan dahi kering dari keringat karena proses penguapan keringat menurunkan suhu permukaan kulit.',
+                    'Jika baru berpindah dari ruangan panas ke ruangan ber-AC dingin, tunggu sekitar 10 menit agar suhu permukaan kulit stabil.'
+                ],
+                hotspots: [
+                    { code: 'PART-01', name: 'Lensa Fresnel Inframerah', detail: 'Lensa bergerigi konsentris berbahan HDPE yang transparan terhadap gelombang inframerah 8–14 µm.' },
+                    { code: 'PART-02', name: 'Tabung Waveguide Berlapis Emas', detail: 'Selongsong reflektif yang mencegah panas dari tangan pengguna memengaruhi sensor.' },
+                    { code: 'PART-03', name: 'Chip Sensor Thermopile', detail: 'Susunan puluhan termokopel mikro yang mengubah energi radiasi IR menjadi sinyal listrik Seebeck.' },
+                    { code: 'PART-04', name: 'Mikrokontroler & Layar LCD', detail: 'Chip pengolah sinyal dengan kompensasi suhu ambient dan indikator demam.' }
+                ],
+                sources: [
+                    { type: 'Video Primer', citation: 'Studio Bongkar (@studiobongkaryt). "Bukan Pakai Laser! Ternyata Begini Cara Termometer Tembak Ukur Suhu Tanpa Sentuh Kulit!" YouTube Shorts (ID: IDUwlDA_RBE), 9 Desember 2026.', url: 'https://www.youtube.com/watch?v=IDUwlDA_RBE' },
+                    { type: 'Standar Medis', citation: 'ASTM E1965-98 & ISO 80601-2-56 — Standard Specification for Infrared Thermometers for Intermittent Determination of Patient Temperature.', url: 'https://www.astm.org' },
+                    { type: 'Referensi Fisika', citation: 'NIST (National Institute of Standards and Technology) — "Radiation Thermometry & Stefan-Boltzmann Blackbody Calibration."', url: 'https://www.nist.gov' }
+                ]
+            },
+            {
+                id: 'grofBuJL19A',
+                epNumber: 'EP #01',
+                shortTitle: 'Sensor Jantung Smartwatch',
+                title: 'Bukan Sinar Biasa! Ternyata Begini Cara Lampu Hijau Smartwatch Hitung Detak Jantung! #shorts',
+                url: 'https://www.youtube.com/watch?v=grofBuJL19A',
+                embedUrl: 'https://www.youtube.com/embed/grofBuJL19A',
+                publishedDate: '9 Des 2026',
+                duration: '01:08',
+                views: '31',
+                likes: '2',
+                category: 'Kesehatan',
+                hookSummary: 'Mengapa lampu sensor smartwatch berwarna hijau? Darah merah menyerap cahaya hijau 530 nm secara maksimal tiap kali jantung memompa—metode ini disebut Fotopletismografi (PPG).',
+                myth: 'Lampu hijau di bawah smartwatch adalah sinar laser yang menembus pembuluh nadi untuk menghitung kecepatan aliran darah.',
+                fact: 'Lampu tersebut adalah LED hijau biasa berpanjang gelombang ~530 nm yang bekerja bersama sensor cahaya Fotodioda menggunakan prinsip Fotopletismografi (PPG) dan Hukum Beer-Lambert.',
+                timeline: [
+                    { time: '00:00', text: 'Hook: Pernah penasaran kenapa lampu di balik smartwatch selalu menyala hijau terang?' },
+                    { time: '00:15', text: 'Bongkar modul bawah jam: Dua buah LED hijau 530 nm mengapit sensor Fotodioda.' },
+                    { time: '00:30', text: 'Teori warna optik: Darah berwarna merah karena memantulkan merah dan menyerap hijau!' },
+                    { time: '00:45', text: 'Animasi denyut kapiler: Gelombang pantulan cahaya berubah menjadi grafik BPM.' },
+                    { time: '00:55', text: 'Peran sensor Akselerometer menyaring gerakan ayunan tangan saat berlari.' }
+                ],
+                articleHeading: 'Fotopletismografi (PPG), Spektrum Cahaya Hijau 530 nm & Hukum Beer-Lambert',
+                paragraphs: [
+                    'Di balik casing smartwatch terdapat tonjolan kaca kecil berisi komponen optoelektronik bernama sensor Fotopletismografi (PPG). Susunannya terdiri dari dua atau lebih pemancar LED hijau dengan panjang gelombang sekitar 525–535 nanometer, serta sebuah detektor cahaya super-peka bernama Fotodioda di bagian tengah.',
+                    'Pemilihan cahaya hijau didasarkan pada fisika optik dan Hukum Beer-Lambert mengenai penyerapan cahaya oleh zat. Darah manusia tampak merah karena molekul oksihemoglobin di dalam sel darah merah memantulkan spektrum merah dan menyerap spektrum cahaya hijau dengan sangat kuat. Saat jantung berdetak (fase sistolik), tekanan darah mendorong lebih banyak volume darah masuk ke pembuluh kapiler di bawah kulit pergelangan tangan—akibatnya lebih banyak cahaya hijau yang diserap dan lebih sedikit yang memantul kembali ke fotodioda.',
+                    'Di antara dua denyutan (fase diastolik), volume darah di kapiler menyusut sehingga pantulan cahaya hijau ke fotodioda kembali meningkat. Perubahan intensitas pantulan cahaya mikroskopis ini terjadi ratusan kali per detik. Chip Digital Signal Processor (DSP) di dalam smartwatch menggabungkan data fotodioda dengan pembacaan sensor gerak Akselerometer untuk menghapus gangguan akibat guncangan lengan, lalu menghitung frekuensi puncak gelombang menjadi angka detak jantung (BPM).'
+                ],
+                specs: [
+                    { label: 'Panjang Gelombang LED', value: '530 nm (Hijau)' },
+                    { label: 'Prinsip Optik', value: 'PPG / Beer-Lambert' },
+                    { label: 'Filter Gerakan', value: '3-Axis Accelerometer' }
+                ],
+                workflow: [
+                    'LED hijau memancarkan cahaya 530 nm menembus epidermis menuju pembuluh kapiler dermis.',
+                    'Setiap denyut jantung meningkatkan volume darah kapiler dan penyerapan cahaya hijau.',
+                    'Fotodioda menangkap fluktuasi cahaya hijau yang terpantul kembali dan mengubahnya menjadi arus listrik.',
+                    'Sensor Akselerometer memisahkan artefak gerakan tangan dari sinyal denyut nadi asli.',
+                    'Algoritma DSP menghitung jarak waktu antar-puncak gelombang untuk menampilkan nilai BPM.'
+                ],
+                tips: [
+                    'Kenakan smartwatch sekitar 1–2 jari di atas tulang pergelangan tangan agar sensor menempel rata pada jaringan lunak.',
+                    'Kencangkan tali jam secukupnya saat berolahraga; celah longgar membiarkan cahaya matahari/lampu ruangan bocor masuk ke fotodioda.',
+                    'Bersihkan kaca sensor bagian bawah setelah berkeringat agar lapisan garam dan minyak tidak membiaskan cahaya LED.'
+                ],
+                hotspots: [
+                    { code: 'PART-01', name: 'LED Pemancar Hijau (530 nm)', detail: 'Dioda pemancar cahaya hijau berintensitas stabil yang sangat mudah diserap oleh hemoglobin darah.' },
+                    { code: 'PART-02', name: 'Detektor Fotodioda', detail: 'Sensor optik di tengah yang mengubah intensitas cahaya pantulan menjadi sinyal listrik analog.' },
+                    { code: 'PART-03', name: 'Dinding Sekat Optik (Barrier)', detail: 'Pembatas hitam di antara LED dan fotodioda agar cahaya tidak langsung bocor tanpa melewati kulit.' },
+                    { code: 'PART-04', name: 'Chip DSP & Akselerometer', detail: 'Prosesor sinyal digital yang menyaring noise gerakan tangan dan menghitung BPM.' }
+                ],
+                sources: [
+                    { type: 'Video Primer', citation: 'Studio Bongkar (@studiobongkaryt). "Bukan Sinar Biasa! Ternyata Begini Cara Lampu Hijau Smartwatch Hitung Detak Jantung!" YouTube Shorts (ID: grofBuJL19A), 9 Desember 2026.', url: 'https://www.youtube.com/watch?v=grofBuJL19A' },
+                    { type: 'Jurnal Biomedis', citation: 'Allen, John. "Photoplethysmography and its application in clinical physiological measurement." Physiological Measurement, Vol. 28 — IOP Publishing.', url: 'https://iopscience.iop.org' },
+                    { type: 'Jurnal IEEE', citation: 'Tamura, Toshiyo et al. "Wearable Photoplethysmographic Sensors—Past and Present." Electronics / IEEE Transactions on Biomedical Engineering.', url: 'https://ieeexplore.ieee.org' }
+                ]
+            }
+        ];
+
+        // 2. THEME SWITCHER (LIGHT MINT LAB & DARK OCEAN BLUEPRINT)
+        const htmlRoot = document.documentElement;
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const drawerThemeToggleBtn = document.getElementById('drawerThemeToggleBtn');
+        const drawerThemeStatus = document.getElementById('drawerThemeStatus');
+        const iconSun = document.getElementById('iconSun');
+        const iconMoon = document.getElementById('iconMoon');
+        const themeText = document.getElementById('themeText');
+
+        function setTheme(themeName) {
+            htmlRoot.setAttribute('data-theme', themeName);
+            localStorage.setItem('studiobongkar_theme', themeName);
+            if (themeName === 'dark') {
+                iconSun.classList.remove('hidden');
+                iconMoon.classList.add('hidden');
+                themeText.textContent = 'Blueprint Gelap';
+                if (drawerThemeStatus) drawerThemeStatus.textContent = 'Blueprint Gelap (Ocean Tech)';
+            } else {
+                iconSun.classList.add('hidden');
+                iconMoon.classList.remove('hidden');
+                themeText.textContent = 'Mint Terang';
+                if (drawerThemeStatus) drawerThemeStatus.textContent = 'Mint Terang (Fresh Lab)';
+            }
+        }
+
+        const savedTheme = localStorage.getItem('studiobongkar_theme') || 'light';
+        setTheme(savedTheme);
+
+        function toggleTheme() {
+            const current = htmlRoot.getAttribute('data-theme');
+            setTheme(current === 'light' ? 'dark' : 'light');
+        }
+
+        themeToggleBtn.addEventListener('click', toggleTheme);
+        if (drawerThemeToggleBtn) {
+            drawerThemeToggleBtn.addEventListener('click', toggleTheme);
+        }
+
+        // 2B. MOBILE NAVIGATION DRAWER CONTROLS
+        const mobileMenuToggleBtn = document.getElementById('mobileMenuToggleBtn');
+        const mobileMenuDrawer = document.getElementById('mobileMenuDrawer');
+        const mobileDrawerBackdrop = document.getElementById('mobileDrawerBackdrop');
+        let isMobileMenuOpen = false;
+
+        function openMobileMenu() {
+            isMobileMenuOpen = true;
+            mobileMenuDrawer.classList.remove('drawer-closed');
+            mobileMenuDrawer.classList.add('drawer-open');
+            mobileMenuToggleBtn.classList.add('hamburger-active');
+            mobileMenuToggleBtn.setAttribute('aria-expanded', 'true');
+            mobileDrawerBackdrop.classList.remove('hidden');
+        }
+
+        function closeMobileMenu() {
+            isMobileMenuOpen = false;
+            mobileMenuDrawer.classList.remove('drawer-open');
+            mobileMenuDrawer.classList.add('drawer-closed');
+            mobileMenuToggleBtn.classList.remove('hamburger-active');
+            mobileMenuToggleBtn.setAttribute('aria-expanded', 'false');
+            mobileDrawerBackdrop.classList.add('hidden');
+        }
+
+        mobileMenuToggleBtn.addEventListener('click', () => {
+            if (isMobileMenuOpen) {
+                closeMobileMenu();
+            } else {
+                openMobileMenu();
+            }
+        });
+
+        mobileDrawerBackdrop.addEventListener('click', closeMobileMenu);
+
+        document.querySelectorAll('.mobile-drawer-link').forEach(link => {
+            link.addEventListener('click', closeMobileMenu);
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 768 && isMobileMenuOpen) {
+                closeMobileMenu();
+            }
+        });
+
+        function scrollToLabSection() {
+            setTimeout(() => {
+                const labEl = document.querySelector('[id^="inline_"][id$="Slider"]');
+                if (labEl) {
+                    labEl.closest('div.p-5, div.p-6')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 80);
+        }
+
+        // 3. CUSTOM 2D SVG TECHNICAL BLUEPRINT ILLUSTRATIONS FOR EACH EPISODE
+        function getEpisodeIllustrationSvg(id, sizeClass = 'w-full h-36') {
+            switch (id) {
+                case 'zmX4TO5eznI': // Microwave Magnetron
+                    return `<svg class="${sizeClass}" viewBox="0 0 220 140" fill="none">
+                        <rect x="10" y="14" width="200" height="112" rx="12" fill="#07141A" stroke="#22D3EE" stroke-width="2"/>
+                        <rect x="22" y="26" width="114" height="88" rx="6" fill="#0E222B" stroke="#34D399" stroke-width="1.5" stroke-dasharray="4 3"/>
+                        <ellipse cx="79" cy="102" rx="38" ry="6" fill="#22D3EE" fill-opacity="0.25" stroke="#22D3EE" stroke-width="1.2"/>
+                        <path d="M56 78 H102 L95 98 H63 Z" fill="#FACC15" fill-opacity="0.25" stroke="#FACC15" stroke-width="1.8"/>
+                        <path d="M136 52 Q120 40 105 52 T74 52 T44 52" stroke="#FACC15" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M136 68 Q120 56 105 68 T74 68 T44 68" stroke="#34D399" stroke-width="2" stroke-linecap="round"/>
+                        <rect x="148" y="30" width="50" height="44" rx="6" fill="#14313E" stroke="#FACC15" stroke-width="1.8"/>
+                        <line x1="155" y1="41" x2="191" y2="41" stroke="#22D3EE" stroke-width="2"/>
+                        <line x1="155" y1="51" x2="191" y2="51" stroke="#22D3EE" stroke-width="2"/>
+                        <line x1="155" y1="61" x2="191" y2="61" stroke="#22D3EE" stroke-width="2"/>
+                        <text x="148" y="92" fill="#34D399" font-family="JetBrains Mono" font-size="8.5" font-weight="700">MAGNETRON</text>
+                        <text x="148" y="104" fill="#FACC15" font-family="JetBrains Mono" font-size="8.5">2.45 GHz</text>
+                    </svg>`;
+                case 'vR6W7qTa1tg': // Capacitive Touchscreen ITO Grid
+                    return `<svg class="${sizeClass}" viewBox="0 0 220 140" fill="none">
+                        <rect x="28" y="12" width="164" height="116" rx="14" fill="#07141A" stroke="#22D3EE" stroke-width="2"/>
+                        <!-- ITO Diamond Grid -->
+                        <path d="M48 34 H172 M48 56 H172 M48 78 H172 M48 100 H172" stroke="#34D399" stroke-width="1.3" stroke-opacity="0.55"/>
+                        <path d="M64 24 V116 M92 24 V116 M120 24 V116 M148 24 V116" stroke="#22D3EE" stroke-width="1.3" stroke-opacity="0.55"/>
+                        <!-- Electrostatic Field Node -->
+                        <circle cx="120" cy="78" r="22" fill="#FACC15" fill-opacity="0.14" stroke="#FACC15" stroke-width="1.5" stroke-dasharray="3 2"/>
+                        <circle cx="120" cy="78" r="7" fill="#FACC15"/>
+                        <!-- Finger Outline -->
+                        <path d="M120 78 C134 62 156 54 176 58" stroke="#FACC15" stroke-width="6" stroke-linecap="round" stroke-opacity="0.85"/>
+                        <text x="42" y="121" fill="#34D399" font-family="JetBrains Mono" font-size="8.5" font-weight="700">ITO MATRIX (X:120, Y:78)</text>
+                    </svg>`;
+                case '5Qca_R6h054': // Periscope Camera & VCM
+                    return `<svg class="${sizeClass}" viewBox="0 0 220 140" fill="none">
+                        <rect x="14" y="20" width="192" height="100" rx="14" fill="#07141A" stroke="#22D3EE" stroke-width="2"/>
+                        <!-- Incoming Light -->
+                        <line x1="48" y1="8" x2="48" y2="56" stroke="#FACC15" stroke-width="2.5"/>
+                        <polygon points="48,58 43,49 53,49" fill="#FACC15"/>
+                        <!-- 45 deg Prism -->
+                        <polygon points="32,44 68,44 32,80" fill="#22D3EE" fill-opacity="0.3" stroke="#22D3EE" stroke-width="2"/>
+                        <!-- 90 deg Bent Light Ray -->
+                        <line x1="48" y1="62" x2="178" y2="62" stroke="#FACC15" stroke-width="2.5" stroke-dasharray="5 3"/>
+                        <!-- VCM Lens Elements -->
+                        <ellipse cx="96" cy="62" rx="5" ry="20" fill="#34D399" fill-opacity="0.35" stroke="#34D399" stroke-width="2"/>
+                        <ellipse cx="124" cy="62" rx="5" ry="18" fill="#34D399" fill-opacity="0.35" stroke="#34D399" stroke-width="2"/>
+                        <ellipse cx="150" cy="62" rx="5" ry="16" fill="#34D399" fill-opacity="0.35" stroke="#34D399" stroke-width="2"/>
+                        <!-- CMOS Sensor -->
+                        <rect x="180" y="38" width="8" height="48" rx="2" fill="#FACC15"/>
+                        <text x="32" y="106" fill="#22D3EE" font-family="JetBrains Mono" font-size="8.5" font-weight="700">PRISMA 90° + VCM LENS</text>
+                    </svg>`;
+                case 'haC_sH5b1Ro': // Rice Cooker Curie Magnet
+                    return `<svg class="${sizeClass}" viewBox="0 0 220 140" fill="none">
+                        <path d="M52 44 C52 24 168 24 168 44 Z" fill="#0E222B" stroke="#22D3EE" stroke-width="2"/>
+                        <rect x="48" y="44" width="124" height="72" rx="10" fill="#07141A" stroke="#22D3EE" stroke-width="2"/>
+                        <!-- Inner Pot -->
+                        <rect x="62" y="50" width="96" height="40" rx="5" fill="#0E222B" stroke="#34D399" stroke-width="1.6"/>
+                        <!-- Curie Magnet & Spring -->
+                        <rect x="98" y="92" width="24" height="14" rx="3" fill="#FACC15"/>
+                        <path d="M104 106 L116 109 L104 112 L116 115" stroke="#34D399" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Steam -->
+                        <path d="M90 22 Q94 14 90 8 M110 20 Q114 12 110 6 M130 22 Q134 14 130 8" stroke="#34D399" stroke-width="2" stroke-linecap="round"/>
+                        <text x="64" y="74" fill="#FACC15" font-family="JetBrains Mono" font-size="9" font-weight="700">CURIE: 103°C</text>
+                    </svg>`;
+                case 'IDUwlDA_RBE': // Infrared Thermometer Thermopile
+                    return `<svg class="${sizeClass}" viewBox="0 0 220 140" fill="none">
+                        <!-- IR Cone from Skin -->
+                        <polygon points="18,34 74,52 74,68 18,86" fill="#34D399" fill-opacity="0.22"/>
+                        <line x1="18" y1="34" x2="74" y2="52" stroke="#34D399" stroke-width="1.5" stroke-dasharray="4 3"/>
+                        <line x1="18" y1="86" x2="74" y2="68" stroke="#34D399" stroke-width="1.5" stroke-dasharray="4 3"/>
+                        <!-- Thermo Gun Body -->
+                        <path d="M74 36 H176 C184 36 190 42 190 50 V66 C190 74 184 78 176 78 H134 L120 122 H94 L104 78 H74 Z" fill="#07141A" stroke="#22D3EE" stroke-width="2"/>
+                        <!-- Fresnel Lens & Thermopile -->
+                        <rect x="74" y="44" width="6" height="32" rx="2" fill="#34D399"/>
+                        <circle cx="96" cy="60" r="9" fill="#FACC15" fill-opacity="0.25" stroke="#FACC15" stroke-width="2"/>
+                        <text x="116" y="63" fill="#FACC15" font-family="JetBrains Mono" font-size="9.5" font-weight="700">36.6°C</text>
+                        <text x="16" y="106" fill="#34D399" font-family="JetBrains Mono" font-size="8.5" font-weight="700">IR 8-14 µm</text>
+                    </svg>`;
+                default: // Smartwatch PPG Sensor
+                    return `<svg class="${sizeClass}" viewBox="0 0 220 140" fill="none">
+                        <rect x="64" y="14" width="92" height="92" rx="18" fill="#07141A" stroke="#22D3EE" stroke-width="2"/>
+                        <circle cx="110" cy="60" r="28" fill="#0E222B" stroke="#34D399" stroke-width="1.8" stroke-dasharray="4 3"/>
+                        <!-- Green LEDs & Photodiode -->
+                        <circle cx="96" cy="60" r="6" fill="#10B981" class="pulse-node"/>
+                        <circle cx="124" cy="60" r="6" fill="#10B981" class="pulse-node"/>
+                        <rect x="106" y="54" width="8" height="12" rx="2" fill="#FACC15"/>
+                        <!-- PPG Waveform -->
+                        <path d="M24 122 H68 L76 110 L84 130 L92 104 L100 124 L108 118 H196" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <text x="122" y="114" fill="#FACC15" font-family="JetBrains Mono" font-size="8.5" font-weight="700">LED 530nm</text>
+                    </svg>`;
+            }
+        }
+
+        // 4. HORIZONTAL SLIDER RENDER & CONTROLS
+        const shortsSliderTrack = document.getElementById('shortsSliderTrack');
+        const sliderDots = document.getElementById('sliderDots');
+        const sliderPrevBtn = document.getElementById('sliderPrevBtn');
+        const sliderNextBtn = document.getElementById('sliderNextBtn');
+        const sliderIndicatorPill = document.getElementById('sliderIndicatorPill');
+        const shortsEmptyState = document.getElementById('shortsEmptyState');
+        const searchShortsInput = document.getElementById('searchShortsInput');
+
+        let activeCategoryFilter = 'Semua';
+        let currentFilteredEpisodes = [...EPISODES];
+
+        function renderShortsSlider() {
+            const query = searchShortsInput.value.toLowerCase().trim();
+            currentFilteredEpisodes = EPISODES.filter(ep => {
+                const matchCat = activeCategoryFilter === 'Semua' || ep.category === activeCategoryFilter;
+                const matchQuery =
+                    ep.title.toLowerCase().includes(query) ||
+                    ep.hookSummary.toLowerCase().includes(query) ||
+                    ep.category.toLowerCase().includes(query) ||
+                    ep.paragraphs.join(' ').toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+
+            if (currentFilteredEpisodes.length === 0) {
+                shortsSliderTrack.innerHTML = '';
+                sliderDots.innerHTML = '';
+                shortsEmptyState.classList.remove('hidden');
+                sliderIndicatorPill.textContent = '0 Episode ditemukan';
+                return;
+            }
+
+            shortsEmptyState.classList.add('hidden');
+            sliderIndicatorPill.textContent = `Menampilkan ${currentFilteredEpisodes.length} Episode Shorts • Geser untuk melihat semua`;
+
+            shortsSliderTrack.innerHTML = currentFilteredEpisodes.map(ep => `
+                <article class="shorts-slide surface-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between shadow-md group">
+                    <div>
+                        <!-- Top Vertical 9:16 Visual Card Header -->
+                        <div class="relative rounded-2xl bg-[#07141A] border border-cyan-500/30 p-3.5 overflow-hidden">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-brand-gold text-slate-950 font-mono font-extrabold text-[11px]">
+                                    ${ep.epNumber}
+                                </span>
+                                <span class="px-2 py-0.5 rounded-md bg-black/70 text-emerald-400 font-mono text-[11px] font-bold">
+                                    SHORTS • ${ep.duration}
+                                </span>
+                            </div>
+
+                            <div class="my-1 group-hover:scale-105 transition-transform duration-300">
+                                ${getEpisodeIllustrationSvg(ep.id, 'w-full h-36')}
+                            </div>
+
+                            <div class="mt-2 pt-2 border-t border-cyan-500/20 flex items-center justify-between text-[11px] font-mono text-slate-300">
+                                <span>📅 ${ep.publishedDate}</span>
+                                <span>👁️ ${ep.views} • 👍 ${ep.likes}</span>
+                            </div>
+                        </div>
+
+                        <!-- Category & Title -->
+                        <div class="mt-4 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-mint-500/15 text-mint-700 dark:text-emerald-300 font-mono text-[11px] font-bold">
+                                    ${ep.category}
+                                </span>
+                                <span class="font-mono text-[11px] text-brand-cyan dark:text-cyan-300 font-semibold">
+                                    ${ep.specs[0].value}
+                                </span>
+                            </div>
+
+                            <h3 class="font-display font-extrabold text-base leading-snug line-clamp-2 group-hover:text-mint-600 dark:group-hover:text-brand-gold transition-colors">
+                                ${ep.title}
+                            </h3>
+
+                            <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                                ${ep.hookSummary}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="mt-5 pt-3 border-t border-emerald-100 dark:border-cyan-500/15 flex flex-col gap-2">
+                        <button type="button" onclick="openArticleModal('${ep.id}')"
+                            class="w-full py-2.5 px-4 rounded-xl bg-mint-600 hover:bg-mint-500 text-white font-display font-bold text-xs shadow-sm transition">
+                            Baca Artikel Lengkap
+                        </button>
+                        <a href="${ep.url}" target="_blank" rel="noopener noreferrer"
+                           class="w-full py-2 px-4 rounded-xl border border-emerald-200 dark:border-cyan-500/25 hover:border-red-500 text-center font-display font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                            <span>Tonton di YouTube</span>
+                            <span>↗</span>
+                        </a>
+                    </div>
+                </article>
+            `).join('');
+
+            // Render Pagination Dots
+            sliderDots.innerHTML = currentFilteredEpisodes.map((ep, idx) => `
+                <button type="button" aria-label="Slide ${idx + 1}" data-dot-idx="${idx}"
+                    class="slider-dot h-2.5 rounded-full transition-all ${idx === 0 ? 'w-7 bg-mint-600 dark:bg-emerald-400' : 'w-2.5 bg-slate-300 dark:bg-slate-700'}">
+                </button>
+            `).join('');
+
+            document.querySelectorAll('.slider-dot').forEach(dot => {
+                dot.addEventListener('click', () => {
+                    const idx = parseInt(dot.getAttribute('data-dot-idx'), 10);
+                    const slideEl = shortsSliderTrack.children[idx];
+                    if (slideEl) {
+                        shortsSliderTrack.scrollTo({ left: slideEl.offsetLeft - shortsSliderTrack.offsetLeft, behavior: 'smooth' });
+                    }
+                });
+            });
+
+            shortsSliderTrack.scrollTo({ left: 0 });
+            updateSliderControlsState();
+        }
+
+        function updateSliderControlsState() {
+            const maxScroll = shortsSliderTrack.scrollWidth - shortsSliderTrack.clientWidth;
+            const currentScroll = shortsSliderTrack.scrollLeft;
+
+            sliderPrevBtn.disabled = currentScroll <= 8;
+            sliderNextBtn.disabled = maxScroll <= 8 || currentScroll >= maxScroll - 8;
+
+            // Highlight active dot based on scroll ratio
+            const dots = document.querySelectorAll('.slider-dot');
+            if (dots.length > 0) {
+                const ratio = maxScroll > 0 ? currentScroll / maxScroll : 0;
+                const activeIdx = Math.min(dots.length - 1, Math.round(ratio * (dots.length - 1)));
+                dots.forEach((d, i) => {
+                    if (i === activeIdx) {
+                        d.className = 'slider-dot h-2.5 w-7 rounded-full transition-all bg-mint-600 dark:bg-emerald-400';
+                    } else {
+                        d.className = 'slider-dot h-2.5 w-2.5 rounded-full transition-all bg-slate-300 dark:bg-slate-700';
+                    }
+                });
+            }
+        }
+
+        sliderPrevBtn.addEventListener('click', () => {
+            const step = Math.max(280, shortsSliderTrack.clientWidth * 0.75);
+            shortsSliderTrack.scrollBy({ left: -step, behavior: 'smooth' });
+        });
+
+        sliderNextBtn.addEventListener('click', () => {
+            const step = Math.max(280, shortsSliderTrack.clientWidth * 0.75);
+            shortsSliderTrack.scrollBy({ left: step, behavior: 'smooth' });
+        });
+
+        shortsSliderTrack.addEventListener('scroll', updateSliderControlsState, { passive: true });
+        window.addEventListener('resize', updateSliderControlsState);
+
+        document.querySelectorAll('.cat-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.cat-pill').forEach(b => {
+                    b.className = 'cat-pill px-4 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm surface-card transition';
+                });
+                btn.className = 'cat-pill px-4 py-2 rounded-xl font-display font-bold text-xs sm:text-sm bg-mint-600 text-white shadow-sm transition';
+                activeCategoryFilter = btn.getAttribute('data-cat');
+                renderShortsSlider();
+            });
+        });
+
+        searchShortsInput.addEventListener('input', renderShortsSlider);
+
+        // 5. INTERACTIVE 2D PHYSICS LABS FOR EACH OF THE 6 EPISODES
+        function buildInteractiveLabHtml(epId, prefix) {
+            if (epId === 'zmX4TO5eznI') {
+                return `
+                    <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-cyan-500/10 to-amber-500/10 border border-emerald-400/35 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="font-mono text-xs font-bold text-mint-700 dark:text-emerald-300">⚡ LABORATORIUM FISIKA 2D • GELOMBANG MIKRO</span>
+                                <h4 class="font-display font-extrabold text-base sm:text-lg">Simulasi Daya Magnetron & Osilasi Molekul Air (2,45 GHz)</h4>
+                            </div>
+                            <span id="${prefix}_mwReadout" class="px-3.5 py-1.5 rounded-xl bg-[#0F172A] text-brand-gold font-mono text-xs sm:text-sm font-bold">700 Watt</span>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between font-mono text-xs text-slate-600 dark:text-slate-300">
+                                <span>Defrost (150W)</span>
+                                <span id="${prefix}_mwMode" class="font-bold text-mint-700 dark:text-emerald-300">Pemanasan Sedang</span>
+                                <span>Maksimal (1000W)</span>
+                            </div>
+                            <input type="range" id="${prefix}_mwSlider" min="100" max="1000" step="50" value="700" class="w-full lab-slider">
+                        </div>
+                        <div id="${prefix}_mwDesc" class="p-3.5 rounded-xl bg-white/85 dark:bg-[#07141A]/85 border border-emerald-200 dark:border-cyan-500/20 text-xs sm:text-sm leading-relaxed"></div>
+                    </div>
+                `;
+            }
+            if (epId === 'vR6W7qTa1tg') {
+                return `
+                    <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-cyan-500/10 via-emerald-500/10 to-amber-500/10 border border-cyan-400/35 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="font-mono text-xs font-bold text-brand-cyan dark:text-cyan-300">⚡ LABORATORIUM KAPASITANSI • MATRIKS ITO</span>
+                                <h4 class="font-display font-extrabold text-base sm:text-lg">Uji Objek Sentuh & Jarak Medan Elektrostatis</h4>
+                            </div>
+                            <span id="${prefix}_touchBadge" class="px-3.5 py-1.5 rounded-xl bg-[#0F172A] text-emerald-400 font-mono text-xs font-bold">TERDETEKSI (ΔC: 85%)</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" data-obj="finger" class="${prefix}_touchObj px-3.5 py-2 rounded-xl font-display font-bold text-xs bg-mint-600 text-white">👆 Jari Telanjang</button>
+                            <button type="button" data-obj="stylus" class="${prefix}_touchObj px-3.5 py-2 rounded-xl font-display font-bold text-xs surface-card">🖊️ Stylus Konduktif</button>
+                            <button type="button" data-obj="glove" class="${prefix}_touchObj px-3.5 py-2 rounded-xl font-display font-bold text-xs surface-card">🧤 Sarung Tangan Kain Tebal</button>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between font-mono text-xs text-slate-600 dark:text-slate-300">
+                                <span>Menempel Kaca (0 mm)</span>
+                                <span id="${prefix}_touchDistLabel" class="font-bold text-brand-cyan dark:text-cyan-300">Jarak: 0 mm</span>
+                                <span>Menjauh (10 mm)</span>
+                            </div>
+                            <input type="range" id="${prefix}_touchSlider" min="0" max="10" value="0" class="w-full lab-slider">
+                        </div>
+                        <div id="${prefix}_touchDesc" class="p-3.5 rounded-xl bg-white/85 dark:bg-[#07141A]/85 border border-emerald-200 dark:border-cyan-500/20 text-xs sm:text-sm leading-relaxed"></div>
+                    </div>
+                `;
+            }
+            if (epId === '5Qca_R6h054') {
+                return `
+                    <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-cyan-500/10 via-amber-500/10 to-emerald-500/10 border border-cyan-400/35 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="font-mono text-xs font-bold text-brand-cyan dark:text-cyan-300">⚡ LABORATORIUM OPTIK PERISKOP • VCM</span>
+                                <h4 class="font-display font-extrabold text-base sm:text-lg">Simulasi Zoom Optik & Pergeseran Lensa VCM</h4>
+                            </div>
+                            <span id="${prefix}_camBadge" class="px-3.5 py-1.5 rounded-xl bg-[#0F172A] text-brand-gold font-mono text-xs font-bold">5.0x OPTICAL PERISCOPE</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between font-mono text-xs">
+                                    <span>1x Wide</span>
+                                    <span id="${prefix}_zoomVal" class="font-bold text-mint-700 dark:text-emerald-300">Zoom: 5x</span>
+                                    <span>10x Hybrid</span>
+                                </div>
+                                <input type="range" id="${prefix}_zoomSlider" min="1" max="10" value="5" class="w-full lab-slider">
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between font-mono text-xs">
+                                    <span>Makro (15 cm)</span>
+                                    <span id="${prefix}_focusVal" class="font-bold text-brand-cyan dark:text-cyan-300">VCM: +1.45 mm</span>
+                                    <span>Tak Hingga (∞)</span>
+                                </div>
+                                <input type="range" id="${prefix}_focusSlider" min="0" max="100" value="65" class="w-full lab-slider">
+                            </div>
+                        </div>
+                        <div id="${prefix}_camDesc" class="p-3.5 rounded-xl bg-white/85 dark:bg-[#07141A]/85 border border-emerald-200 dark:border-cyan-500/20 text-xs sm:text-sm leading-relaxed"></div>
+                    </div>
+                `;
+            }
+            if (epId === 'haC_sH5b1Ro') {
+                return `
+                    <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-cyan-500/10 border border-amber-400/35 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="font-mono text-xs font-bold text-amber-700 dark:text-brand-gold">⚡ LABORATORIUM TERMODINAMIKA • TITIK CURIE</span>
+                                <h4 class="font-display font-extrabold text-base sm:text-lg">Simulasi Kadar Air Beras & Pelepasan Magnet 103°C</h4>
+                            </div>
+                            <span id="${prefix}_rcBadge" class="px-3.5 py-1.5 rounded-xl bg-red-600 text-white font-mono text-xs font-bold">MODE: COOK (100°C)</span>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between font-mono text-xs">
+                                <span>Awal Masak (Air 100%)</span>
+                                <span id="${prefix}_rcTempLabel" class="font-bold text-amber-700 dark:text-brand-gold">Suhu Panci: 100°C</span>
+                                <span>Air Habis (0%)</span>
+                            </div>
+                            <input type="range" id="${prefix}_rcSlider" min="0" max="100" value="60" class="w-full lab-slider">
+                        </div>
+                        <div id="${prefix}_rcDesc" class="p-3.5 rounded-xl bg-white/85 dark:bg-[#07141A]/85 border border-emerald-200 dark:border-cyan-500/20 text-xs sm:text-sm leading-relaxed"></div>
+                    </div>
+                `;
+            }
+            if (epId === 'IDUwlDA_RBE') {
+                return `
+                    <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-cyan-500/10 to-amber-500/10 border border-emerald-400/35 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="font-mono text-xs font-bold text-mint-700 dark:text-emerald-300">⚡ LABORATORIUM RADIASI IR • THERMOPILE</span>
+                                <h4 class="font-display font-extrabold text-base sm:text-lg">Simulasi Jarak Tembak (cm) & Akurasi Pembacaan Suhu</h4>
+                            </div>
+                            <span id="${prefix}_irBadge" class="px-3.5 py-1.5 rounded-xl bg-[#0F172A] text-emerald-400 font-mono text-xs font-bold">TERBACA: 36.6°C (AKURAT)</span>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between font-mono text-xs">
+                                <span>1 cm</span>
+                                <span id="${prefix}_irDistLabel" class="font-bold text-mint-700 dark:text-emerald-300">Jarak Dahi: 4 cm (Ideal)</span>
+                                <span>30 cm</span>
+                            </div>
+                            <input type="range" id="${prefix}_irSlider" min="1" max="30" value="4" class="w-full lab-slider">
+                        </div>
+                        <div id="${prefix}_irDesc" class="p-3.5 rounded-xl bg-white/85 dark:bg-[#07141A]/85 border border-emerald-200 dark:border-cyan-500/20 text-xs sm:text-sm leading-relaxed"></div>
+                    </div>
+                `;
+            }
+            // grofBuJL19A: Smartwatch PPG
+            return `
+                <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-cyan-500/10 to-amber-500/10 border border-emerald-400/35 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="font-mono text-xs font-bold text-mint-700 dark:text-emerald-300">⚡ LABORATORIUM OPTIK PPG • LED HIJAU 530 nm</span>
+                            <h4 class="font-display font-extrabold text-base sm:text-lg">Simulasi Detak Jantung (BPM) & Kekencangan Tali Jam</h4>
+                        </div>
+                        <span id="${prefix}_ppgBadge" class="px-3.5 py-1.5 rounded-xl bg-[#0F172A] text-emerald-400 font-mono text-xs font-bold">78 BPM • SINYAL BERSIH</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-fit="snug" class="${prefix}_ppgFit px-3.5 py-2 rounded-xl font-display font-bold text-xs bg-mint-600 text-white">⌚ Tali Pas (Menempel Kulit)</button>
+                        <button type="button" data-fit="loose" class="${prefix}_ppgFit px-3.5 py-2 rounded-xl font-display font-bold text-xs surface-card">⚠️ Tali Longgar (Cahaya Luar Bocor)</button>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between font-mono text-xs">
+                            <span>Istirahat (55 BPM)</span>
+                            <span id="${prefix}_ppgBpmLabel" class="font-bold text-mint-700 dark:text-emerald-300">78 BPM</span>
+                            <span>Lari Sprint (175 BPM)</span>
+                        </div>
+                        <input type="range" id="${prefix}_ppgSlider" min="55" max="175" value="78" class="w-full lab-slider">
+                    </div>
+                    <!-- Live SVG PPG Waveform -->
+                    <div class="p-3 rounded-xl bg-[#07141A] border border-cyan-500/30">
+                        <svg id="${prefix}_ppgWaveSvg" class="w-full h-16" viewBox="0 0 400 60" fill="none"></svg>
+                    </div>
+                    <div id="${prefix}_ppgDesc" class="p-3.5 rounded-xl bg-white/85 dark:bg-[#07141A]/85 border border-emerald-200 dark:border-cyan-500/20 text-xs sm:text-sm leading-relaxed"></div>
+                </div>
+            `;
+        }
+
+        function bindInteractiveLabEvents(epId, prefix) {
+            if (epId === 'zmX4TO5eznI') {
+                const slider = document.getElementById(`${prefix}_mwSlider`);
+                const update = () => {
+                    const w = parseInt(slider.value, 10);
+                    const flips = ((w / 1000) * 4.9).toFixed(2);
+                    const tempRise = Math.round(12 + (w / 1000) * 68);
+                    document.getElementById(`${prefix}_mwReadout`).textContent = `${w} Watt`;
+                    document.getElementById(`${prefix}_mwMode`).textContent = w <= 300 ? 'Mode Defrost / Hangat' : w <= 750 ? 'Pemanasan Standar' : 'Daya Puncak Cepat';
+                    document.getElementById(`${prefix}_mwDesc`).innerHTML = `Pada daya <strong>${w} Watt</strong>, intensitas medan listrik gelombang mikro 2,45 GHz menggetarkan molekul air secara efektif hingga menaikkan suhu lapisan luar makanan sekitar <strong>+${tempRise}°C dalam 60 detik</strong> (frekuensi osilasi kutub hingga ${flips} miliar kali/detik).`;
+                };
+                slider.addEventListener('input', update);
+                update();
+            } else if (epId === 'vR6W7qTa1tg') {
+                let currentObj = 'finger';
+                const slider = document.getElementById(`${prefix}_touchSlider`);
+                const btns = document.querySelectorAll(`.${prefix}_touchObj`);
+                const update = () => {
+                    const dist = parseInt(slider.value, 10);
+                    document.getElementById(`${prefix}_touchDistLabel`).textContent = `Jarak: ${dist} mm`;
+                    const badge = document.getElementById(`${prefix}_touchBadge`);
+                    const desc = document.getElementById(`${prefix}_touchDesc`);
+
+                    if (currentObj === 'glove') {
+                        badge.textContent = 'TIDAK TERDETEKSI (ISOLATOR)';
+                        badge.className = 'px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-mono text-xs font-bold';
+                        desc.innerHTML = `<strong>Sarung Tangan Kain Tebal</strong> bertindak sebagai isolator dielektrik yang memblokir koneksi muatan listrik tubuh ke kisi elektroda ITO. Perubahan kapasitansi (ΔC) nyaris 0% sehingga layar tidak merespons.`;
+                    } else if (dist <= 2) {
+                        const pct = currentObj === 'finger' ? (88 - dist * 14) : (76 - dist * 12);
+                        badge.textContent = `TERDETEKSI (ΔC: ${pct}%)`;
+                        badge.className = 'px-3.5 py-1.5 rounded-xl bg-[#0F172A] text-emerald-400 font-mono text-xs font-bold';
+                        desc.innerHTML = `<strong>${currentObj === 'finger' ? 'Jari Telanjang' : 'Stylus Konduktif'}</strong> pada jarak <strong>${dist} mm</strong> menyerap medan elektrostatis pada persimpangan kisi Indium Tin Oxide (ΔC = ${pct}%). IC Touch Controller langsung mengunci koordinat (X, Y).`;
+                    } else {
+                        badge.textContent = 'DI LUAR JANGKAUAN MEDAN';
+                        badge.className = 'px-3.5 py-1.5 rounded-xl bg-amber-600 text-white font-mono text-xs font-bold';
+                        desc.innerHTML = `Pada jarak <strong>${dist} mm</strong> di atas kaca, garis medan elektrostatis proyeksi terlalu lemah untuk dipengaruhi oleh konduktivitas ujung jari.`;
+                    }
+                };
+                btns.forEach(b => {
+                    b.addEventListener('click', () => {
+                        currentObj = b.getAttribute('data-obj');
+                        btns.forEach(x => x.className = `${prefix}_touchObj px-3.5 py-2 rounded-xl font-display font-bold text-xs surface-card`);
+                        b.className = `${prefix}_touchObj px-3.5 py-2 rounded-xl font-display font-bold text-xs bg-mint-600 text-white`;
+                        update();
+                    });
+                });
+                slider.addEventListener('input', update);
+                update();
+            } else if (epId === '5Qca_R6h054') {
+                const zoomSlider = document.getElementById(`${prefix}_zoomSlider`);
+                const focusSlider = document.getElementById(`${prefix}_focusSlider`);
+                const update = () => {
+                    const z = parseInt(zoomSlider.value, 10);
+                    const f = parseInt(focusSlider.value, 10);
+                    const vcmShift = ((100 - f) * 0.024).toFixed(2);
+                    document.getElementById(`${prefix}_zoomVal`).textContent = `Zoom: ${z}x`;
+                    document.getElementById(`${prefix}_focusVal`).textContent = `VCM: +${vcmShift} mm`;
+                    const badge = document.getElementById(`${prefix}_camBadge`);
+                    const desc = document.getElementById(`${prefix}_camDesc`);
+                    if (z < 5) {
+                        badge.textContent = `${z}.0x WIDE / DIGITAL CROP`;
+                        desc.innerHTML = `Pada pembesaran <strong>${z}x</strong>, kamera utama memakai lensa vertikal standar. Kumparan VCM menggeser lensa sebesar <strong>+${vcmShift} mm</strong> untuk memfokuskan cahaya langsung ke sensor.`;
+                    } else if (z === 5) {
+                        badge.textContent = `5.0x OPTICAL PERISCOPE`;
+                        desc.innerHTML = `Pada <strong>5.0x Optical Zoom</strong>, prisma 45° membelokkan cahaya 90° menyusuri bodi HP. Aktuator elektromagnetik VCM menggeser susunan lensa telefoto sejauh <strong>+${vcmShift} mm</strong> untuk ketajaman optik penuh tanpa pecah!`;
+                    } else {
+                        badge.textContent = `${z}.0x PERISCOPE + SUPER RES`;
+                        desc.innerHTML = `Pada <strong>${z}x</strong>, sistem menggabungkan pembesaran optik 5x dari lorong periskop horizontal (pergeseran VCM <strong>+${vcmShift} mm</strong>) dengan algoritma pemrosesan multi-frame.`;
+                    }
+                };
+                zoomSlider.addEventListener('input', update);
+                focusSlider.addEventListener('input', update);
+                update();
+            } else if (epId === 'haC_sH5b1Ro') {
+                const slider = document.getElementById(`${prefix}_rcSlider`);
+                const update = () => {
+                    const progress = parseInt(slider.value, 10);
+                    const badge = document.getElementById(`${prefix}_rcBadge`);
+                    const tempLabel = document.getElementById(`${prefix}_rcTempLabel`);
+                    const desc = document.getElementById(`${prefix}_rcDesc`);
+
+                    if (progress < 35) {
+                        const temp = Math.round(30 + (progress / 35) * 70);
+                        badge.textContent = `MODE: COOK (${temp}°C)`;
+                        badge.className = 'px-3.5 py-1.5 rounded-xl bg-red-600 text-white font-mono text-xs font-bold';
+                        tempLabel.textContent = `Suhu Panci: ${temp}°C (Memanaskan Air)`;
+                        desc.innerHTML = `Elemen pemanas 400W bekerja aktif. Magnet ferit menempel kuat pada pelat sensor bawah karena suhu <strong>${temp}°C</strong> masih jauh di bawah Titik Curie (103°C).`;
+                    } else if (progress < 85) {
+                        badge.textContent = `MODE: COOK (100°C MENDIDIH)`;
+                        badge.className = 'px-3.5 py-1.5 rounded-xl bg-red-600 text-white font-mono text-xs font-bold';
+                        tempLabel.textContent = `Suhu Panci: 100°C (Tertahan Kalor Laten)`;
+                        desc.innerHTML = `Air mendidih dan diserap beras. Selama masih ada air cair, seluruh panas dipakai untuk penguapan sehingga suhu panci <strong>tertahan tepat di 100°C</strong>—magnet tetap menempel erat!`;
+                    } else {
+                        const temp = Math.round(103 + ((progress - 85) / 15) * 3);
+                        badge.textContent = `KLIK! MODE: WARM (${temp}°C)`;
+                        badge.className = 'px-3.5 py-1.5 rounded-xl bg-mint-600 text-white font-mono text-xs font-bold';
+                        tempLabel.textContent = `Suhu Panci: ${temp}°C (Melewati Titik Curie!)`;
+                        desc.innerHTML = `<strong>Air habis terserap!</strong> Suhu dasar panci melonjak ke <strong>${temp}°C</strong> melewati Suhu Curie magnet ferit (103°C). Magnet kehilangan daya tariknya, pegas melontarkan tuas ("KLIK!"), dan daya turun ke pemanas Warm 45W.`;
+                    }
+                };
+                slider.addEventListener('input', update);
+                update();
+            } else if (epId === 'IDUwlDA_RBE') {
+                const slider = document.getElementById(`${prefix}_irSlider`);
+                const update = () => {
+                    const dist = parseInt(slider.value, 10);
+                    const badge = document.getElementById(`${prefix}_irBadge`);
+                    const distLabel = document.getElementById(`${prefix}_irDistLabel`);
+                    const desc = document.getElementById(`${prefix}_irDesc`);
+
+                    if (dist >= 3 && dist <= 5) {
+                        badge.textContent = 'TERBACA: 36.6°C (AKURAT)';
+                        badge.className = 'px-3.5 py-1.5 rounded-xl bg-[#0F172A] text-emerald-400 font-mono text-xs font-bold';
+                        distLabel.textContent = `Jarak Dahi: ${dist} cm (Zona Ideal)`;
+                        desc.innerHTML = `Pada jarak ideal <strong>${dist} cm</strong>, bidang pandang (Field of View) Lensa Fresnel terisi penuh oleh radiasi inframerah dahi (8–14 µm). Sensor Thermopile menghasilkan tegangan Seebeck akurat: <strong>36,6°C</strong>.`;
+                    } else if (dist < 3) {
+                        badge.textContent = 'TERBACA: 36.9°C (+0.3°C)';
+                        badge.className = 'px-3.5 py-1.5 rounded-xl bg-amber-600 text-white font-mono text-xs font-bold';
+                        distLabel.textContent = `Jarak Dahi: ${dist} cm (Terlalu Dekat)`;
+                        desc.innerHTML = `Pada jarak <strong>${dist} cm</strong>, panas konveksi dari kulit menghangatkan moncong lensa sehingga bacaan sedikit lebih tinggi (<strong>36,9°C</strong>).`;
+                    } else {
+                        const dropTemp = (36.6 - (dist - 5) * 0.08).toFixed(1);
+                        badge.textContent = `TERBACA: ${dropTemp}°C (TERLALU JAUH)`;
+                        badge.className = 'px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-mono text-xs font-bold';
+                        distLabel.textContent = `Jarak Dahi: ${dist} cm (Area Pandang Melebar)`;
+                        desc.innerHTML = `Pada jarak <strong>${dist} cm</strong>, kerucut pandang sensor melebar melebihi ukuran dahi dan ikut menangkap suhu udara ruangan yang lebih dingin, membuat hasil turun menjadi <strong>${dropTemp}°C</strong>.`;
+                    }
+                };
+                slider.addEventListener('input', update);
+                update();
+            } else if (epId === 'grofBuJL19A') {
+                let fitMode = 'snug';
+                const slider = document.getElementById(`${prefix}_ppgSlider`);
+                const fitBtns = document.querySelectorAll(`.${prefix}_ppgFit`);
+                const waveSvg = document.getElementById(`${prefix}_ppgWaveSvg`);
+
+                const update = () => {
+                    const bpm = parseInt(slider.value, 10);
+                    document.getElementById(`${prefix}_ppgBpmLabel`).textContent = `${bpm} BPM`;
+                    const badge = document.getElementById(`${prefix}_ppgBadge`);
+                    const desc = document.getElementById(`${prefix}_ppgDesc`);
+
+                    // Draw dynamic PPG waveform SVG
+                    const cycles = Math.max(2, Math.round(bpm / 32));
+                    const stepW = 400 / cycles;
+                    let d = 'M 0 38 ';
+                    for (let i = 0; i < cycles; i++) {
+                        const x0 = i * stepW;
+                        const noise = fitMode === 'loose' ? ((i % 2 === 0 ? -9 : 8)) : 0;
+                        d += `L ${x0 + stepW * 0.25} ${38 + noise} L ${x0 + stepW * 0.38} ${10 + noise} L ${x0 + stepW * 0.5} ${48 - noise} L ${x0 + stepW * 0.65} ${26 + noise} L ${x0 + stepW} 38 `;
+                    }
+                    waveSvg.innerHTML = `<path d="${d}" stroke="${fitMode === 'snug' ? '#34D399' : '#FACC15'}" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+                    if (fitMode === 'snug') {
+                        badge.textContent = `${bpm} BPM • SINYAL PPG BERSIH`;
+                        badge.className = 'px-3.5 py-1.5 rounded-xl bg-[#0F172A] text-emerald-400 font-mono text-xs font-bold';
+                        desc.innerHTML = `Pada <strong>${bpm} BPM</strong> dengan tali menempel pas, LED hijau 530 nm menembus kapiler tanpa kebocoran cahaya luar. Fotodioda membaca puncak penyerapan darah oksihemoglobin secara akurat.`;
+                    } else {
+                        badge.textContent = `${bpm} BPM • NOISE CAHAYA BOCOR`;
+                        badge.className = 'px-3.5 py-1.5 rounded-xl bg-amber-600 text-white font-mono text-xs font-bold';
+                        desc.innerHTML = `<strong>Tali jam longgar!</strong> Cahaya lampu/matahari dari luar masuk ke celah sensor dan bercampur dengan pantulan LED hijau 530 nm, menyebabkan gelombang PPG bergerigi (motion & ambient noise).`;
+                    }
+                };
+
+                fitBtns.forEach(b => {
+                    b.addEventListener('click', () => {
+                        fitMode = b.getAttribute('data-fit');
+                        fitBtns.forEach(x => x.className = `${prefix}_ppgFit px-3.5 py-2 rounded-xl font-display font-bold text-xs surface-card`);
+                        b.className = `${prefix}_ppgFit px-3.5 py-2 rounded-xl font-display font-bold text-xs bg-mint-600 text-white`;
+                        update();
+                    });
+                });
+                slider.addEventListener('input', update);
+                update();
+            }
+        }
+
+        // 6. RENDER FULL DEEP-DIVE ARTICLE (SHARED BY INLINE READER & MODAL)
+        function generateFullArticleHtml(ep, prefix) {
+            return `
+                <div class="space-y-8">
+                    <!-- 1. Header Metadata & Video Embed / Schematic Split -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <div class="lg:col-span-7 space-y-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-3 py-1 rounded-xl bg-mint-600 text-white font-mono text-xs font-bold">${ep.epNumber}</span>
+                                <span class="px-3 py-1 rounded-xl bg-mint-500/15 text-mint-700 dark:text-emerald-300 font-mono text-xs font-bold">${ep.category}</span>
+                                <span class="font-mono text-xs text-slate-500 dark:text-slate-400">📅 ${ep.publishedDate} • ⏱️ ${ep.duration} • 👁️ ${ep.views} views</span>
+                            </div>
+
+                            <h3 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight">
+                                ${ep.title}
+                            </h3>
+
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                                ${ep.hookSummary}
+                            </p>
+
+                            <!-- Interactive Component Hotspots Diagram Box -->
+                            <div class="p-4 sm:p-5 rounded-2xl bg-mint-50/80 dark:bg-[#07141A] border border-emerald-200 dark:border-cyan-500/25 space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-mono text-xs font-bold text-mint-700 dark:text-cyan-300">🔍 DIAGRAM KOMPONEN INTERNAL (KLIK PART)</span>
+                                    <span class="font-mono text-[11px] text-slate-500">4 Bagian Utama</span>
+                                </div>
+
+                                <div class="p-3 rounded-xl bg-[#07141A] border border-cyan-500/25 flex items-center justify-center">
+                                    ${getEpisodeIllustrationSvg(ep.id, 'w-full max-w-[300px] h-40')}
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2" id="${prefix}_hotspotBtns">
+                                    ${ep.hotspots.map((h, idx) => `
+                                        <button type="button" data-hidx="${idx}"
+                                            class="${prefix}_hbtn text-left px-3 py-2 rounded-xl border text-xs font-display font-bold transition ${idx === 0 ? 'bg-mint-600 text-white border-mint-600' : 'surface-card'}">
+                                            ${h.code}: ${h.name}
+                                        </button>
+                                    `).join('')}
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-white dark:bg-[#0E222B] border border-emerald-200 dark:border-cyan-500/20">
+                                    <div id="${prefix}_hotspotTitle" class="font-display font-extrabold text-xs sm:text-sm text-mint-700 dark:text-emerald-300">
+                                        ${ep.hotspots[0].name}
+                                    </div>
+                                    <p id="${prefix}_hotspotDetail" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                                        ${ep.hotspots[0].detail}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: YouTube Shorts Player Embed + Timeline -->
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="rounded-2xl bg-[#07141A] border border-cyan-500/30 p-4 space-y-3">
+                                <div class="flex items-center justify-between text-xs font-mono text-slate-300">
+                                    <span class="font-bold text-brand-gold">▶ YOUTUBE SHORTS PLAYER</span>
+                                    <a href="${ep.url}" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">Buka di YouTube ↗</a>
+                                </div>
+
+                                <div class="relative w-full max-w-[260px] mx-auto aspect-[9/16] rounded-2xl overflow-hidden bg-black border border-cyan-500/30 shadow-lg">
+                                    <iframe
+                                        src="${ep.embedUrl}"
+                                        title="${ep.title}"
+                                        class="w-full h-full"
+                                        loading="lazy"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen>
+                                    </iframe>
+                                </div>
+
+                                <a href="${ep.url}" target="_blank" rel="noopener noreferrer"
+                                   class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-display font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                                    <span>Tonton Langsung di Channel @studiobongkaryt</span>
+                                    <span>↗</span>
+                                </a>
+                            </div>
+
+                            <!-- Timeline Pembahasan Video Shorts -->
+                            <div class="p-4 rounded-2xl bg-mint-50/80 dark:bg-[#07141A] border border-emerald-200 dark:border-cyan-500/25 space-y-2.5">
+                                <div class="font-mono text-xs font-bold text-mint-700 dark:text-emerald-400">
+                                    ⏱️ TIMELINE PEMBAHASAN VIDEO SHORTS
+                                </div>
+                                <div class="space-y-2">
+                                    ${ep.timeline.map(t => `
+                                        <div class="flex items-start gap-2.5 text-xs">
+                                            <span class="px-2 py-0.5 rounded-md bg-mint-600/15 text-mint-700 dark:text-emerald-300 font-mono font-bold shrink-0">${t.time}</span>
+                                            <span class="text-slate-700 dark:text-slate-300 leading-snug">${t.text}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Mitos Populer vs. Fakta Ilmiah -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-5 rounded-2xl bg-rose-500/10 border border-rose-500/30 space-y-2">
+                            <div class="font-mono text-xs font-extrabold text-rose-600 dark:text-rose-400">
+                                ❌ MITOS POPULER DI MASYARAKAT
+                            </div>
+                            <p class="text-xs sm:text-sm font-medium leading-relaxed">
+                                ${ep.myth}
+                            </p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-emerald-500/12 border border-emerald-500/35 space-y-2">
+                            <div class="font-mono text-xs font-extrabold text-mint-700 dark:text-emerald-300">
+                                ✅ FAKTA ILMIAH & CARA KERJA SEBENARNYA
+                            </div>
+                            <p class="text-xs sm:text-sm font-medium leading-relaxed">
+                                ${ep.fact}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 3. Interactive 2D Physics Simulation Lab -->
+                    ${buildInteractiveLabHtml(ep.id, prefix)}
+
+                    <!-- 4. Penjelasan Sains & Rekayasa Mendalam + Alur Kerja + Tips -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4 border-t border-emerald-200/80 dark:border-cyan-500/20">
+                        <div class="lg:col-span-7 space-y-4">
+                            <span class="inline-block px-3 py-1 rounded-lg bg-brand-cyan/15 text-brand-cyan dark:text-cyan-300 font-mono text-xs font-bold">
+                                📖 PENJELASAN SAINS & REKAYASA MENDALAM
+                            </span>
+                            <h4 class="font-display text-xl sm:text-2xl font-extrabold leading-snug">
+                                ${ep.articleHeading}
+                            </h4>
+                            <div class="space-y-3.5 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+                                ${ep.paragraphs.map(p => `<p>${p}</p>`).join('')}
+                            </div>
+
+                            <!-- Key Technical Specs -->
+                            <div class="grid grid-cols-3 gap-3 pt-2">
+                                ${ep.specs.map(s => `
+                                    <div class="p-3 rounded-2xl bg-mint-50 dark:bg-[#07141A] border border-emerald-200 dark:border-cyan-500/25 text-center">
+                                        <div class="font-mono font-extrabold text-xs sm:text-sm text-mint-700 dark:text-emerald-300">${s.value}</div>
+                                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${s.label}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5 space-y-5">
+                            <!-- Step-by-step Workflow -->
+                            <div class="p-5 rounded-2xl bg-mint-50/80 dark:bg-[#07141A] border border-emerald-200 dark:border-cyan-500/25 space-y-3">
+                                <h5 class="font-mono text-xs font-extrabold uppercase tracking-wider text-mint-700 dark:text-emerald-400">
+                                    🔄 Alur Kerja Langkah demi Langkah
+                                </h5>
+                                <ol class="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                                    ${ep.workflow.map((step, idx) => `
+                                        <li class="flex items-start gap-2.5">
+                                            <span class="w-5 h-5 rounded-full bg-mint-600 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                            <span>${step}</span>
+                                        </li>
+                                    `).join('')}
+                                </ol>
+                            </div>
+
+                            <!-- Practical Tips -->
+                            <div class="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3">
+                                <h5 class="font-mono text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-brand-gold">
+                                    💡 Tips Praktis Penggunaan Sehari-hari
+                                </h5>
+                                <ul class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                                    ${ep.tips.map(tip => `
+                                        <li class="flex items-start gap-2">
+                                            <span class="text-amber-500 font-bold">✦</span>
+                                            <span>${tip}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Daftar Sumber & Referensi Ilmiah (Citations) -->
+                    <div class="p-5 sm:p-6 rounded-2xl bg-slate-100/90 dark:bg-[#07141A] border border-slate-300/80 dark:border-cyan-500/25 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-mono text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-cyan-300">
+                                📚 DAFTAR SUMBER & REFERENSI ILMIAH TERVERIFIKASI
+                            </span>
+                            <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">ID Video: ${ep.id}</span>
+                        </div>
+                        <ul class="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
+                            ${ep.sources.map(src => `
+                                <li class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-white dark:bg-[#0E222B] border border-slate-200 dark:border-cyan-500/15">
+                                    <div>
+                                        <span class="inline-block px-2 py-0.5 rounded bg-mint-500/15 text-mint-700 dark:text-emerald-300 font-mono font-bold text-[10px] mr-1.5">${src.type}</span>
+                                        <span>${src.citation}</span>
+                                    </div>
+                                    <a href="${src.url}" target="_blank" rel="noopener noreferrer" class="font-mono font-bold text-[11px] text-brand-cyan dark:text-cyan-300 hover:underline shrink-0">
+                                        Buka Sumber ↗
+                                    </a>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        function bindHotspotButtons(ep, prefix) {
+            const btns = document.querySelectorAll(`.${prefix}_hbtn`);
+            btns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.getAttribute('data-hidx'), 10);
+                    const item = ep.hotspots[idx];
+                    document.getElementById(`${prefix}_hotspotTitle`).textContent = item.name;
+                    document.getElementById(`${prefix}_hotspotDetail`).textContent = item.detail;
+                    btns.forEach((b, i) => {
+                        b.className = i === idx
+                            ? `${prefix}_hbtn text-left px-3 py-2 rounded-xl border text-xs font-display font-bold transition bg-mint-600 text-white border-mint-600`
+                            : `${prefix}_hbtn text-left px-3 py-2 rounded-xl border text-xs font-display font-bold transition surface-card`;
+                    });
+                });
+            });
+        }
+
+        // 7. INLINE ARTICLE READER LOGIC
+        const articleSelectorTabs = document.getElementById('articleSelectorTabs');
+        const inlineArticleContainer = document.getElementById('inlineArticleContainer');
+        let activeInlineEpisodeId = EPISODES[0].id;
+
+        function renderArticleSelectorTabs() {
+            articleSelectorTabs.innerHTML = EPISODES.map(ep => {
+                const isActive = ep.id === activeInlineEpisodeId;
+                return `
+                    <button type="button" onclick="selectInlineArticle('${ep.id}')"
+                        class="px-4 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm whitespace-nowrap transition shrink-0 ${isActive ? 'bg-mint-600 text-white shadow-md' : 'surface-card hover:border-mint-500'}">
+                        ${ep.epNumber.replace(' (Terbaru)', '')}: ${ep.shortTitle}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectInlineArticle(epId) {
+            const ep = EPISODES.find(e => e.id === epId) || EPISODES[0];
+            activeInlineEpisodeId = ep.id;
+            renderArticleSelectorTabs();
+            inlineArticleContainer.innerHTML = generateFullArticleHtml(ep, 'inline');
+            bindHotspotButtons(ep, 'inline');
+            bindInteractiveLabEvents(ep.id, 'inline');
+        }
+
+        function selectAndScrollToArticle(epId) {
+            selectInlineArticle(epId);
+            document.getElementById('bedah-artikel').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 8. FULL-SCREEN ARTICLE MODAL LOGIC
+        const articleModal = document.getElementById('articleModal');
+        const closeArticleModalBtn = document.getElementById('closeArticleModalBtn');
+        const modalArticleBody = document.getElementById('modalArticleBody');
+
+        function openArticleModal(epId) {
+            const ep = EPISODES.find(e => e.id === epId);
+            if (!ep) return;
+
+            document.getElementById('modalEpTag').textContent = ep.epNumber;
+            document.getElementById('modalHeaderTitle').textContent = ep.title;
+            document.getElementById('modalYoutubeDirectBtn').href = ep.url;
+
+            modalArticleBody.innerHTML = generateFullArticleHtml(ep, 'modal');
+            bindHotspotButtons(ep, 'modal');
+            bindInteractiveLabEvents(ep.id, 'modal');
+
+            articleModal.classList.remove('hidden');
+            articleModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeArticleModal() {
+            articleModal.classList.add('hidden');
+            articleModal.classList.remove('flex');
+            document.body.style.overflow = '';
+            // Clear iframe src by clearing modal body to stop background audio
+            modalArticleBody.innerHTML = '';
+        }
+
+        closeArticleModalBtn.addEventListener('click', closeArticleModal);
+        articleModal.addEventListener('click', e => {
+            if (e.target === articleModal) closeArticleModal();
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                if (isMobileMenuOpen) closeMobileMenu();
+                if (!articleModal.classList.contains('hidden')) closeArticleModal();
+            }
+        });
+
+        // 9. REQUEST BENDA FORM HANDLER
+        document.getElementById('requestBendaForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const obj = document.getElementById('reqObjectInput').value.trim();
+            const feedback = document.getElementById('reqFormFeedback');
+            feedback.textContent = `✅ Terima kasih! Usulan "${obj}" tercatat dalam daftar riset episode berikutnya @studiobongkaryt.`;
+            e.target.reset();
+        });
+
+        // 10. INITIALIZE APP ON LOAD
+        window.addEventListener('DOMContentLoaded', () => {
+            renderShortsSlider();
+            selectInlineArticle(EPISODES[0].id);
+        });
+    </script>
+</body>
+</html>
