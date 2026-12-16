@@ -1,0 +1,60 @@
+import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
+import { getRealtimeYouTubePayload } from './server/youtubeFeedHandler.js';
+
+function createYouTubeApiMiddleware(env) {
+  return async (req, res, next) => {
+    if (!req.url || !req.url.startsWith('/api/youtube')) {
+      return next();
+    }
+
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=180');
+
+    try {
+      const url = new URL(req.url, 'http://localhost');
+      const forceRefresh = url.searchParams.get('refresh') === '1';
+
+      const payload = await getRealtimeYouTubePayload({
+        handle: env.YOUTUBE_HANDLE || env.VITE_YOUTUBE_HANDLE || '@studiobongkaryt',
+        channelId: env.YOUTUBE_CHANNEL_ID || env.VITE_YOUTUBE_CHANNEL_ID || '',
+        apiKey: env.YOUTUBE_API_KEY || env.VITE_YOUTUBE_API_KEY || '',
+        forceRefresh
+      });
+
+      res.statusCode = 200;
+      res.end(JSON.stringify(payload));
+    } catch (error) {
+      res.statusCode = 502;
+      res.end(
+        JSON.stringify({
+          error: 'YOUTUBE_FETCH_FAILED',
+          message: error?.message || 'Unable to fetch real-time YouTube data.'
+        })
+      );
+    }
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+
+  return {
+    plugins: [
+      react(),
+      {
+        name: 'youtube-realtime-api',
+        configureServer(server) {
+          server.middlewares.use(createYouTubeApiMiddleware(env));
+        },
+        configurePreviewServer(server) {
+          server.middlewares.use(createYouTubeApiMiddleware(env));
+        }
+      }
+    ],
+    server: {
+      port: 5173,
+      open: true
+    }
+  };
+});
