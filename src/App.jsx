@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   Search,
   Sparkles,
@@ -96,11 +96,12 @@ export default function App() {
 
   const [darkMode, setDarkMode] = useState(getInitialDarkMode);
 
-  // Real-time payload state (initialized from short-TTL live cache if previously fetched, NEVER hardcoded)
-  const [livePayload, setLivePayload] = useState(() => loadLiveCache());
-  const [loading, setLoading] = useState(() => !loadLiveCache());
+  // Real-time payload state (initialized from short-TTL live cache for active language, NEVER hardcoded)
+  const [livePayload, setLivePayload] = useState(() => loadLiveCache(lang));
+  const [loading, setLoading] = useState(() => !loadLiveCache(lang));
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [fetchError, setFetchError] = useState('');
+  const syncSeqRef = useRef(0);
 
   const [selectedId, setSelectedId] = useState(initialParams.videoId);
   const [searchQuery, setSearchQuery] = useState(initialParams.query);
@@ -128,35 +129,50 @@ export default function App() {
     }
   }, [darkMode]);
 
-  const syncLiveYouTube = useCallback(async ({ forceRefresh = false, silent = false } = {}) => {
-    if (!silent) {
-      setIsRefreshing(true);
-    }
-    setFetchError('');
+  const syncLiveYouTube = useCallback(
+    async ({ targetLang = lang, forceRefresh = false, silent = false } = {}) => {
+      const seq = ++syncSeqRef.current;
+      if (!silent) {
+        setIsRefreshing(true);
+      }
+      setFetchError('');
 
-    try {
-      const fresh = await fetchRealtimeYouTubeData({ forceRefresh });
-      setLivePayload(fresh);
-      setLoading(false);
-    } catch (err) {
-      setFetchError(err?.message || 'Fetch failed');
-      setLoading(false);
-    } finally {
-      setIsRefreshing(false);
-    }
-  }, []);
+      try {
+        const fresh = await fetchRealtimeYouTubeData({ lang: targetLang, forceRefresh });
+        // Ignore stale out-of-order responses if user switched language mid-flight
+        if (seq !== syncSeqRef.current) return;
+        setLivePayload(fresh);
+        setLoading(false);
+      } catch (err) {
+        if (seq !== syncSeqRef.current) return;
+        setFetchError(err?.message || 'Fetch failed');
+        setLoading(false);
+      } finally {
+        if (seq === syncSeqRef.current) {
+          setIsRefreshing(false);
+        }
+      }
+    },
+    [lang]
+  );
 
-  // Initial live fetch + real-time periodic refresh + refresh on tab focus
+  // Instant localized cache switch + real-time sync whenever language changes, plus periodic refresh
   useEffect(() => {
-    syncLiveYouTube({ forceRefresh: false, silent: false });
+    const cachedForLang = loadLiveCache(lang);
+    if (cachedForLang) {
+      setLivePayload(cachedForLang);
+      setLoading(false);
+    }
+
+    syncLiveYouTube({ targetLang: lang, forceRefresh: false, silent: false });
 
     const interval = setInterval(() => {
-      syncLiveYouTube({ forceRefresh: true, silent: true });
+      syncLiveYouTube({ targetLang: lang, forceRefresh: true, silent: true });
     }, AUTO_REFRESH_MS);
 
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
-        syncLiveYouTube({ forceRefresh: false, silent: true });
+        syncLiveYouTube({ targetLang: lang, forceRefresh: false, silent: true });
       }
     };
     document.addEventListener('visibilitychange', handleVisibility);
@@ -165,7 +181,7 @@ export default function App() {
       clearInterval(interval);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [syncLiveYouTube]);
+  }, [lang, syncLiveYouTube]);
 
   const channel = useMemo(() => {
     if (livePayload?.channel) return livePayload.channel;

@@ -11,10 +11,12 @@ export default async function handler(req, res) {
 
   try {
     const forceRefresh = req.query?.refresh === '1' || req.query?.refresh === 'true';
+    const lang = req.query?.lang === 'en' ? 'en' : 'id';
     const payload = await getRealtimeYouTubePayload({
       handle: process.env.YOUTUBE_HANDLE || process.env.VITE_YOUTUBE_HANDLE || '@studiobongkaryt',
       channelId: process.env.YOUTUBE_CHANNEL_ID || process.env.VITE_YOUTUBE_CHANNEL_ID || '',
       apiKey: process.env.YOUTUBE_API_KEY || process.env.VITE_YOUTUBE_API_KEY || '',
+      lang,
       forceRefresh
     });
 

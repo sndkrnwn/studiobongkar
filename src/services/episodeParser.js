@@ -97,93 +97,6 @@ export function detectCategoryKey(text = '') {
   return 'science';
 }
 
-function detectSimulationProfile(text = '', lang = 'id') {
-  const lower = text.toLowerCase();
-  const isEn = lang === 'en';
-
-  if (/(microwave|magnetron|gelombang\s*mikro|2[.,]45\s*ghz)/i.test(lower)) {
-    return {
-      type: 'microwave',
-      label: isEn ? 'Field Oscillation Frequency (GHz)' : 'Frekuensi Osilasi Medan (GHz)',
-      min: 0.5,
-      max: 2.45,
-      step: 0.05,
-      defaultVal: 2.45,
-      unit: 'GHz'
-    };
-  }
-
-  if (/(touchscreen|layar\s*sentuh|kapasitif|capacitive|ito|sentuhan\s*jari)/i.test(lower)) {
-    return {
-      type: 'touchscreen',
-      label: isEn ? 'Finger Distance to Electrode Grid (mm)' : 'Jarak Jari ke Kisi Elektroda (mm)',
-      min: 0,
-      max: 10,
-      step: 0.5,
-      defaultVal: 0.5,
-      unit: 'mm'
-    };
-  }
-
-  if (/(periskop|periscope|kamera|camera|lensa|zoom|prisma|optics)/i.test(lower)) {
-    return {
-      type: 'periscope',
-      label: isEn ? 'Optical Tunnel Focal Length (mm)' : 'Jarak Fokus Terowongan Optik (mm)',
-      min: 24,
-      max: 120,
-      step: 4,
-      defaultVal: 85,
-      unit: 'mm eq.'
-    };
-  }
-
-  if (/(rice\s*cooker|curie|penanak\s*nasi|nasi\s*matang|termostat)/i.test(lower)) {
-    return {
-      type: 'ricecooker',
-      label: isEn ? 'Inner Pot Base Temperature (°C)' : 'Suhu Dasar Panci (°C)',
-      min: 30,
-      max: 115,
-      step: 1,
-      defaultVal: 100,
-      unit: '°C'
-    };
-  }
-
-  if (/(termometer|thermometer|thermopile|inframerah|infrared|suhu\s*tubuh)/i.test(lower)) {
-    return {
-      type: 'thermometer',
-      label: isEn ? 'Measurement Distance to Forehead (cm)' : 'Jarak Ukur ke Dahi (cm)',
-      min: 1,
-      max: 25,
-      step: 1,
-      defaultVal: 3,
-      unit: 'cm'
-    };
-  }
-
-  if (/(smartwatch|detak\s*jantung|heart\s*rate|lampu\s*hijau|ppg|fotopletismografi)/i.test(lower)) {
-    return {
-      type: 'smartwatch',
-      label: isEn ? 'Simulated Heart Rate (BPM)' : 'Detak Jantung Simulasi (BPM)',
-      min: 55,
-      max: 175,
-      step: 1,
-      defaultVal: 76,
-      unit: 'BPM'
-    };
-  }
-
-  return {
-    type: 'universal',
-    label: isEn ? 'Input Energy & Signal Intensity (%)' : 'Intensitas Energi & Sinyal Input (%)',
-    min: 10,
-    max: 100,
-    step: 5,
-    defaultVal: 75,
-    unit: '%'
-  };
-}
-
 function extractHashtags(text = '', tags = []) {
   const found = new Set();
   (tags || []).forEach((tag) => {
@@ -315,7 +228,9 @@ export function buildEpisodesFromLivePayload(payload, lang = 'id', t) {
   return payload.videos.map((video, idx) => {
     const epIndex = total - idx;
     const epNumber = `EP ${String(epIndex).padStart(2, '0')}`;
-    const fullText = `${video.title || ''} ${video.description || ''} ${(video.tags || []).join(' ')}`;
+    const fullText = `${video.title || ''} ${video.originalTitle || ''} ${video.description || ''} ${
+      video.originalDescription || ''
+    } ${(video.tags || []).join(' ')}`;
     const categoryKey = detectCategoryKey(fullText);
     const accentColor = ACCENT_PALETTE[idx % ACCENT_PALETTE.length];
 
@@ -368,8 +283,6 @@ export function buildEpisodesFromLivePayload(payload, lang = 'id', t) {
         : [])
     ];
 
-    const simConfig = detectSimulationProfile(fullText, lang);
-
     return {
       ...video,
       epNumber,
@@ -382,7 +295,6 @@ export function buildEpisodesFromLivePayload(payload, lang = 'id', t) {
       highlightSentence,
       timeline,
       sources,
-      simConfig,
       formattedDate: formatPublishDate(video.publishedAt, lang),
       formattedViews: formatNumber(video.viewCount, lang),
       formattedLikes: formatNumber(video.likeCount, lang)

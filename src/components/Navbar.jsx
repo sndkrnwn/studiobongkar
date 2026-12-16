@@ -39,7 +39,6 @@ export default function Navbar({
       label: episodeCount > 0 ? `${t('nav.episodes')} (${episodeCount})` : t('nav.episodes')
     },
     { href: '#bedah-artikel', label: t('nav.breakdown') },
-    { href: '#lab-fisika', label: t('nav.physicsLab') },
     { href: '#request-bongkar', label: t('nav.request') }
   ];
 

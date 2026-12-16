@@ -9,16 +9,18 @@ function createYouTubeApiMiddleware(env) {
     }
 
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=180');
+    res.setHeader('Cache-Control', 'no-store');
 
     try {
       const url = new URL(req.url, 'http://localhost');
       const forceRefresh = url.searchParams.get('refresh') === '1';
+      const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'id';
 
       const payload = await getRealtimeYouTubePayload({
         handle: env.YOUTUBE_HANDLE || env.VITE_YOUTUBE_HANDLE || '@studiobongkaryt',
         channelId: env.YOUTUBE_CHANNEL_ID || env.VITE_YOUTUBE_CHANNEL_ID || '',
         apiKey: env.YOUTUBE_API_KEY || env.VITE_YOUTUBE_API_KEY || '',
+        lang,
         forceRefresh
       });
 

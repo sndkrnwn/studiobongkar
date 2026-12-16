@@ -1,5 +1,9 @@
-const LIVE_CACHE_KEY = 'sb_youtube_live_cache_v2';
+const LIVE_CACHE_KEY_PREFIX = 'sb_youtube_live_cache_v4_';
 const LIVE_CACHE_TTL_MS = 3 * 60 * 1000;
+
+function getCacheKey(lang = 'id') {
+  return `${LIVE_CACHE_KEY_PREFIX}${lang === 'en' ? 'en' : 'id'}`;
+}
 
 export function getChannelConfig() {
   const rawHandle = (import.meta.env.VITE_YOUTUBE_HANDLE || '@studiobongkaryt').trim();
@@ -14,12 +18,16 @@ export function getChannelConfig() {
   };
 }
 
-export function loadLiveCache() {
+export function loadLiveCache(lang = 'id') {
   try {
-    const raw = localStorage.getItem(LIVE_CACHE_KEY);
+    const targetLang = lang === 'en' ? 'en' : 'id';
+    const raw = localStorage.getItem(getCacheKey(targetLang));
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || !Array.isArray(parsed.videos) || parsed.videos.length === 0) {
+      return null;
+    }
+    if (parsed.lang && parsed.lang !== targetLang) {
       return null;
     }
     return {
@@ -31,11 +39,11 @@ export function loadLiveCache() {
   }
 }
 
-export function saveLiveCache(payload) {
+export function saveLiveCache(payload, lang = 'id') {
   try {
     if (!payload || !Array.isArray(payload.videos) || payload.videos.length === 0) return;
     localStorage.setItem(
-      LIVE_CACHE_KEY,
+      getCacheKey(lang),
       JSON.stringify({
         ...payload,
         cachedAt: Date.now()
@@ -60,9 +68,12 @@ function parseIsoDuration(iso = '') {
   return { formatted, seconds: totalSeconds };
 }
 
-async function fetchFromProxyEndpoint(proxyUrl, forceRefresh) {
+async function fetchFromProxyEndpoint(proxyUrl, { lang = 'id', forceRefresh = false } = {}) {
+  const params = new URLSearchParams();
+  params.set('lang', lang === 'en' ? 'en' : 'id');
+  if (forceRefresh) params.set('refresh', '1');
   const separator = proxyUrl.includes('?') ? '&' : '?';
-  const target = forceRefresh ? `${proxyUrl}${separator}refresh=1` : proxyUrl;
+  const target = `${proxyUrl}${separator}${params.toString()}`;
   const res = await fetch(target, {
     headers: { Accept: 'application/json' },
     cache: forceRefresh ? 'no-store' : 'default'
@@ -390,15 +401,19 @@ async function fetchDirectPublicAtomFeed({ handle, channelId }) {
  * 2. Direct YouTube Data API v3 (if VITE_YOUTUBE_API_KEY is configured)
  * 3. Direct public YouTube Atom XML feed via CORS bridges (if VITE_YOUTUBE_CHANNEL_ID is configured)
  */
-export async function fetchRealtimeYouTubeData({ forceRefresh = false } = {}) {
+export async function fetchRealtimeYouTubeData({ lang = 'id', forceRefresh = false } = {}) {
   const cfg = getChannelConfig();
+  const targetLang = lang === 'en' ? 'en' : 'id';
   const errors = [];
 
   // 1. Primary: /api/youtube server endpoint (works in dev, preview, Vercel, Node)
   if (cfg.proxyUrl) {
     try {
-      const payload = await fetchFromProxyEndpoint(cfg.proxyUrl, forceRefresh);
-      saveLiveCache(payload);
+      const payload = await fetchFromProxyEndpoint(cfg.proxyUrl, {
+        lang: targetLang,
+        forceRefresh
+      });
+      saveLiveCache(payload, targetLang);
       return payload;
     } catch (err) {
       errors.push(`Proxy: ${err.message}`);
@@ -409,7 +424,7 @@ export async function fetchRealtimeYouTubeData({ forceRefresh = false } = {}) {
   if (cfg.apiKey) {
     try {
       const payload = await fetchDirectYouTubeDataApi(cfg);
-      saveLiveCache(payload);
+      saveLiveCache(payload, targetLang);
       return payload;
     } catch (err) {
       errors.push(`API v3: ${err.message}`);
@@ -420,7 +435,7 @@ export async function fetchRealtimeYouTubeData({ forceRefresh = false } = {}) {
   if (cfg.channelId) {
     try {
       const payload = await fetchDirectPublicAtomFeed(cfg);
-      saveLiveCache(payload);
+      saveLiveCache(payload, targetLang);
       return payload;
     } catch (err) {
       errors.push(`Atom Feed: ${err.message}`);

@@ -12,11 +12,9 @@ Website pendamping resmi channel YouTube **Studio Bongkar** yang 100% **Real-Tim
   - **Dynamic JSON-LD Structured Data** (`Organization`, `WebSite`, `ItemList`, dan `VideoObject`) yang otomatis menyesuaikan episode & bahasa aktif.
   - Deep-link URL per episode & bahasa (`/?v=<videoId>&lang=id|en`).
 - **Multilingual (`ID` & `EN`)**:
-  - Switcher bahasa Bahasa Indonesia & English di Navbar, tersimpan di `localStorage`, otomatis mendeteksi query `?lang=` atau bahasa browser, serta memformat angka dan tanggal sesuai lokal (`id-ID` / `en-US`).
+  - Default Bahasa Indonesia (`ID`) dengan switcher `ID | EN` di Navbar, tersimpan di `localStorage`, mendukung query `?lang=id|en`, serta otomatis menerjemahkan judul & deskripsi video YouTube secara real-time saat berpindah bahasa.
 - **Mobile-First Responsive & Aksesibel**:
-  - Drawer navigasi responsif, horizontal slider adaptif untuk mobile, player 9:16 proporsional, slider sentuh ramah layar kecil, skip-to-content link, serta Dark/Light mode.
-- **Laboratorium Simulasi Fisika 2D**:
-  - Otomatis menyesuaikan profil simulasi berdasarkan topik episode yang sedang dipilih.
+  - Drawer navigasi responsif, horizontal slider adaptif untuk mobile, player 9:16 proporsional, skip-to-content link, serta Dark/Light mode.
 
 ## Konfigurasi Environment (Opsional)
 Salin `.env.example` menjadi `.env` jika ingin menyesuaikan channel atau menambahkan API Key / Webhook:

@@ -3,20 +3,28 @@
  * Used by both Vite dev/preview middleware and Vercel/Node serverless /api/youtube endpoint.
  *
  * Fetch priority:
- * 1. Official YouTube Data API v3 (when YOUTUBE_API_KEY / VITE_YOUTUBE_API_KEY is configured)
+ * 1. Official YouTube Data API v3 (when YOUTUBE_API_KEY / VITE_YOUTUBE_API_KEY is configured, including YouTube Studio localizations)
  * 2. Live YouTube Channel Pages (/shorts + /videos ytInitialData) enriched with ytInitialPlayerResponse
  *    (zero API key required, immune to feeds/videos.xml 503 rate limits, returns full views/likes/duration/description)
  * 3. YouTube Public Atom XML feed (secondary fallback)
+ *
+ * Multilingual Auto-Translate:
+ * When `lang` is requested (e.g. `en` or `id`), video titles, descriptions, and channel descriptions
+ * are automatically localized in real time (using YouTube Studio localizations first if available,
+ * otherwise cached real-time machine translation).
  */
 
 const MEMORY_CACHE_TTL_MS = 90 * 1000;
+const TRANSLATION_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours per unique text+lang
+
 const memoryCache = new Map();
+const translationCache = new Map();
 
 const YT_HEADERS = {
   'User-Agent':
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
   Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-  'Accept-Language': 'en-US,en;q=0.9,id;q=0.8',
+  'Accept-Language': 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
   Cookie: 'SOCS=CAI'
 };
 
@@ -31,6 +39,11 @@ function decodeHtmlEntities(str = '') {
     .replace(/&apos;/g, "'")
     .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
     .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)));
+}
+
+function normalizeLang(raw = 'id') {
+  const clean = String(raw || 'id').toLowerCase().trim();
+  return clean === 'en' ? 'en' : 'id';
 }
 
 function formatSecondsDuration(totalSeconds) {
@@ -125,6 +138,178 @@ function extractAttr(xml, tagName, attrName) {
   const regex = new RegExp(`<${tagName}[^>]*\\b${attrName}="([^"]*)"[^>]*>`, 'i');
   const match = xml.match(regex);
   return match ? decodeHtmlEntities(match[1].trim()) : '';
+}
+
+/**
+ * Translates text in real time via Google Translate public endpoint with MyMemory fallback,
+ * preserving newlines and returning { text, detectedSourceLang, translated }.
+ */
+async function translateText(text, targetLang) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) {
+    return { text: '', detectedSourceLang: null, translated: false };
+  }
+
+  const cacheKey = `${targetLang}::${trimmed}`;
+  const cached = translationCache.get(cacheKey);
+  if (cached && Date.now() - cached.timestamp < TRANSLATION_CACHE_TTL_MS) {
+    return cached.value;
+  }
+
+  // Provider 1: Google Translate public GTX endpoint (fast, accurate, preserves formatting)
+  try {
+    const params = new URLSearchParams({
+      client: 'gtx',
+      sl: 'auto',
+      tl: targetLang,
+      dt: 't',
+      q: trimmed.slice(0, 4500)
+    });
+    const res = await fetch(`https://translate.googleapis.com/translate_a/single?${params.toString()}`, {
+      headers: {
+        'User-Agent': YT_HEADERS['User-Agent']
+      }
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const detected = typeof json?.[2] === 'string' ? json[2].toLowerCase().split('-')[0] : null;
+      const segments = Array.isArray(json?.[0]) ? json[0] : [];
+      const translatedText = segments.map((seg) => (Array.isArray(seg) ? seg[0] || '' : '')).join('');
+
+      if (translatedText.trim()) {
+        const actuallyTranslated =
+          Boolean(detected && detected !== targetLang) ||
+          translatedText.trim().toLowerCase() !== trimmed.toLowerCase();
+
+        const value = {
+          text: translatedText,
+          detectedSourceLang: detected,
+          translated: actuallyTranslated
+        };
+        translationCache.set(cacheKey, { timestamp: Date.now(), value });
+        return value;
+      }
+    }
+  } catch {
+    // Fall through to secondary provider
+  }
+
+  // Provider 2: MyMemory fallback (for short texts <= 500 chars)
+  if (trimmed.length <= 500) {
+    try {
+      const sourceGuess = targetLang === 'en' ? 'id' : 'en';
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
+        trimmed
+      )}&langpair=${sourceGuess}|${targetLang}`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const json = await res.json();
+        const candidate = json?.responseData?.translatedText;
+        if (candidate && typeof candidate === 'string') {
+          const value = {
+            text: decodeHtmlEntities(candidate),
+            detectedSourceLang: sourceGuess,
+            translated: candidate.trim().toLowerCase() !== trimmed.toLowerCase()
+          };
+          translationCache.set(cacheKey, { timestamp: Date.now(), value });
+          return value;
+        }
+      }
+    } catch {
+      // Return original gracefully
+    }
+  }
+
+  return { text: trimmed, detectedSourceLang: null, translated: false };
+}
+
+async function runWithConcurrency(items, limit, worker) {
+  const results = new Array(items.length);
+  let cursor = 0;
+
+  async function next() {
+    while (cursor < items.length) {
+      const current = cursor++;
+      results[current] = await worker(items[current], current);
+    }
+  }
+
+  const workers = Array.from({ length: Math.min(limit, items.length) }, () => next());
+  await Promise.all(workers);
+  return results;
+}
+
+/**
+ * Localizes a raw YouTube payload into the requested target language (`id` or `en`).
+ * Priority per video:
+ * 1. Official YouTube Studio localization (if available from API v3 `localizations`)
+ * 2. Real-time cached translation (auto-detects source language, skips if already in targetLang)
+ */
+async function localizePayload(rawPayload, targetLang) {
+  const lang = normalizeLang(targetLang);
+
+  // Localize channel description
+  const chLoc = rawPayload.channel?.localizations?.[lang];
+  let localizedChannelDesc = rawPayload.channel?.description || '';
+  if (chLoc?.description) {
+    localizedChannelDesc = chLoc.description;
+  } else if (localizedChannelDesc) {
+    const tr = await translateText(localizedChannelDesc, lang);
+    localizedChannelDesc = tr.text;
+  }
+
+  const localizedChannel = {
+    ...rawPayload.channel,
+    originalDescription: rawPayload.channel?.description || '',
+    description: localizedChannelDesc
+  };
+  delete localizedChannel.localizations;
+
+  const localizedVideos = await runWithConcurrency(rawPayload.videos || [], 6, async (video) => {
+    const originalTitle = video.title || '';
+    const originalDescription = video.description || '';
+
+    // 1. Official YouTube Studio localization if creator provided one
+    const officialLoc = video.localizations?.[lang] || video.localizations?.[`${lang}-${lang.toUpperCase()}`];
+    if (officialLoc && (officialLoc.title || officialLoc.description)) {
+      const cleanVideo = {
+        ...video,
+        title: officialLoc.title || originalTitle,
+        description: officialLoc.description || originalDescription,
+        originalTitle,
+        originalDescription,
+        translated: true,
+        translationSource: 'youtube-studio'
+      };
+      delete cleanVideo.localizations;
+      return cleanVideo;
+    }
+
+    // 2. Real-time automatic translation (auto-skips if already written in targetLang)
+    const [titleTr, descTr] = await Promise.all([
+      translateText(originalTitle, lang),
+      originalDescription ? translateText(originalDescription, lang) : Promise.resolve({ text: '', translated: false })
+    ]);
+
+    const cleanVideo = {
+      ...video,
+      title: titleTr.text || originalTitle,
+      description: descTr.text || originalDescription,
+      originalTitle,
+      originalDescription,
+      translated: Boolean(titleTr.translated || descTr.translated),
+      translationSource: titleTr.translated || descTr.translated ? 'auto-realtime' : 'original'
+    };
+    delete cleanVideo.localizations;
+    return cleanVideo;
+  });
+
+  return {
+    ...rawPayload,
+    lang,
+    channel: localizedChannel,
+    videos: localizedVideos
+  };
 }
 
 function parseAtomXmlFeed(xmlText, fallbackHandle) {
@@ -385,22 +570,6 @@ async function fetchVideoWatchDetails(stub) {
   }
 }
 
-async function runWithConcurrency(items, limit, worker) {
-  const results = new Array(items.length);
-  let cursor = 0;
-
-  async function next() {
-    while (cursor < items.length) {
-      const current = cursor++;
-      results[current] = await worker(items[current], current);
-    }
-  }
-
-  const workers = Array.from({ length: Math.min(limit, items.length) }, () => next());
-  await Promise.all(workers);
-  return results;
-}
-
 async function fetchViaYouTubeChannelPages({ handle, channelId }) {
   const normalizedHandle = normalizeHandle(handle);
   const handleWithoutAt = normalizedHandle.replace(/^@/, '');
@@ -444,7 +613,6 @@ async function fetchViaYouTubeChannelPages({ handle, channelId }) {
   const stubList = Array.from(mergedStubs.values()).slice(0, 24);
   const enrichedVideos = await runWithConcurrency(stubList, 6, fetchVideoWatchDetails);
 
-  // Sort newest first using exact publishDate when available
   enrichedVideos.sort((a, b) => {
     const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
     const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
@@ -468,7 +636,7 @@ async function fetchViaYouTubeDataApi({ handle, channelId, apiKey }) {
   const handleWithoutAt = normalizedHandle.replace(/^@/, '');
 
   const channelParams = new URLSearchParams({
-    part: 'snippet,statistics,contentDetails',
+    part: 'snippet,statistics,contentDetails,localizations',
     key: apiKey
   });
   if (channelId) {
@@ -495,6 +663,7 @@ async function fetchViaYouTubeDataApi({ handle, channelId, apiKey }) {
     handle: chItem.snippet?.customUrl || normalizedHandle,
     name: chItem.snippet?.title || normalizedHandle,
     description: chItem.snippet?.description || '',
+    localizations: chItem.localizations || {},
     avatar:
       chItem.snippet?.thumbnails?.high?.url ||
       chItem.snippet?.thumbnails?.medium?.url ||
@@ -539,7 +708,7 @@ async function fetchViaYouTubeDataApi({ handle, channelId, apiKey }) {
   let videos = [];
   if (videoIds.length > 0) {
     const vParams = new URLSearchParams({
-      part: 'snippet,statistics,contentDetails',
+      part: 'snippet,statistics,contentDetails,localizations',
       id: videoIds.join(','),
       key: apiKey
     });
@@ -562,6 +731,7 @@ async function fetchViaYouTubeDataApi({ handle, channelId, apiKey }) {
         id: v.id,
         title,
         description,
+        localizations: v.localizations || {},
         publishedAt: v.snippet?.publishedAt || '',
         updatedAt: v.snippet?.publishedAt || '',
         duration: formatted,
@@ -631,48 +801,59 @@ export async function getRealtimeYouTubePayload(options = {}) {
   const handle = normalizeHandle(options.handle || '@studiobongkaryt');
   const channelId = String(options.channelId || '').trim();
   const apiKey = String(options.apiKey || '').trim();
+  const lang = normalizeLang(options.lang || 'id');
   const forceRefresh = Boolean(options.forceRefresh);
 
-  const cacheKey = `${handle}|${channelId}|${apiKey ? 'api' : 'live'}`;
-  const cached = memoryCache.get(cacheKey);
-  if (!forceRefresh && cached && Date.now() - cached.timestamp < MEMORY_CACHE_TTL_MS) {
-    return cached.payload;
+  const rawCacheKey = `raw|${handle}|${channelId}|${apiKey ? 'api' : 'live'}`;
+  const langCacheKey = `loc|${lang}|${rawCacheKey}`;
+
+  const cachedLocalized = memoryCache.get(langCacheKey);
+  if (!forceRefresh && cachedLocalized && Date.now() - cachedLocalized.timestamp < MEMORY_CACHE_TTL_MS) {
+    return cachedLocalized.payload;
   }
 
-  const errors = [];
-  let payload = null;
+  // Reuse fresh raw YouTube payload across language switches so switching ID <-> EN is super fast!
+  let rawPayload = null;
+  const cachedRaw = memoryCache.get(rawCacheKey);
+  if (!forceRefresh && cachedRaw && Date.now() - cachedRaw.timestamp < MEMORY_CACHE_TTL_MS) {
+    rawPayload = cachedRaw.payload;
+  }
 
-  // 1. Official YouTube Data API v3 (if API Key is configured)
-  if (apiKey) {
-    try {
-      payload = await fetchViaYouTubeDataApi({ handle, channelId, apiKey });
-    } catch (err) {
-      errors.push(`API v3: ${err.message}`);
+  if (!rawPayload) {
+    const errors = [];
+
+    if (apiKey) {
+      try {
+        rawPayload = await fetchViaYouTubeDataApi({ handle, channelId, apiKey });
+      } catch (err) {
+        errors.push(`API v3: ${err.message}`);
+      }
     }
-  }
 
-  // 2. Live YouTube Channel Pages (/shorts + /videos) + Watch Player Metadata (Zero API Key!)
-  if (!payload || payload.videos.length === 0) {
-    try {
-      payload = await fetchViaYouTubeChannelPages({ handle, channelId });
-    } catch (err) {
-      errors.push(`Live Channel: ${err.message}`);
+    if (!rawPayload || rawPayload.videos.length === 0) {
+      try {
+        rawPayload = await fetchViaYouTubeChannelPages({ handle, channelId });
+      } catch (err) {
+        errors.push(`Live Channel: ${err.message}`);
+      }
     }
-  }
 
-  // 3. Secondary Fallback: Public Atom XML Feed (if channelId known)
-  if (!payload && channelId) {
-    try {
-      payload = await fetchViaAtomFeedFallback({ handle, channelId });
-    } catch (err) {
-      errors.push(`Atom Feed: ${err.message}`);
+    if (!rawPayload && channelId) {
+      try {
+        rawPayload = await fetchViaAtomFeedFallback({ handle, channelId });
+      } catch (err) {
+        errors.push(`Atom Feed: ${err.message}`);
+      }
     }
+
+    if (!rawPayload) {
+      throw new Error(errors.join(' | ') || 'Unable to fetch live YouTube data.');
+    }
+
+    memoryCache.set(rawCacheKey, { timestamp: Date.now(), payload: rawPayload });
   }
 
-  if (!payload) {
-    throw new Error(errors.join(' | ') || 'Unable to fetch live YouTube data.');
-  }
-
-  memoryCache.set(cacheKey, { timestamp: Date.now(), payload });
-  return payload;
+  const localized = await localizePayload(rawPayload, lang);
+  memoryCache.set(langCacheKey, { timestamp: Date.now(), payload: localized });
+  return localized;
 }
