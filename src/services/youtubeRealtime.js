@@ -8,13 +8,29 @@ function getCacheKey(lang = 'id') {
 export function getChannelConfig() {
   const rawHandle = (import.meta.env.VITE_YOUTUBE_HANDLE || '@studiobongkaryt').trim();
   const handle = rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`;
+
+  const rawIg = (import.meta.env.VITE_INSTAGRAM_HANDLE || '@studiobongkar.id').trim();
+  const igUsername = rawIg.replace(/^@/, '');
+  const rawFb = (import.meta.env.VITE_FACEBOOK_PAGE || 'studiobongkar').trim();
+  const fbSlug = rawFb.replace(/^@/, '');
+
   return {
     handle,
     channelId: (import.meta.env.VITE_YOUTUBE_CHANNEL_ID || '').trim(),
     apiKey: (import.meta.env.VITE_YOUTUBE_API_KEY || '').trim(),
     proxyUrl: (import.meta.env.VITE_YOUTUBE_PROXY_URL || '/api/youtube').trim(),
     siteUrl: (import.meta.env.VITE_SITE_URL || '').trim(),
-    requestWebhookUrl: (import.meta.env.VITE_REQUEST_WEBHOOK_URL || '').trim()
+    requestWebhookUrl: (import.meta.env.VITE_REQUEST_WEBHOOK_URL || '').trim(),
+    socials: {
+      instagram: {
+        handle: `@${igUsername}`,
+        url: `https://www.instagram.com/${encodeURIComponent(igUsername)}`
+      },
+      facebook: {
+        handle: fbSlug,
+        url: `https://www.facebook.com/${encodeURIComponent(fbSlug)}`
+      }
+    }
   };
 }
 

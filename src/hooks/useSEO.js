@@ -126,6 +126,12 @@ export function useSEO({ channel, episodes, selectedEpisode, lang, t }) {
     });
 
     // JSON-LD Structured Data (@graph)
+    const sameAs = [
+      channel?.url || `https://www.youtube.com/${handle}`,
+      cfg.socials?.instagram?.url,
+      cfg.socials?.facebook?.url
+    ].filter(Boolean);
+
     const graph = [
       {
         '@type': 'Organization',
@@ -133,7 +139,7 @@ export function useSEO({ channel, episodes, selectedEpisode, lang, t }) {
         name: brandName,
         url: origin,
         logo: channel?.avatar || `${origin}/favicon.png`,
-        sameAs: channel?.url ? [channel.url] : [`https://www.youtube.com/${handle}`]
+        sameAs
       },
       {
         '@type': 'WebSite',

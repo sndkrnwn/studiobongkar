@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sun, Moon, Menu, X, Youtube, Globe } from 'lucide-react';
+import { Sun, Moon, Menu, X, Youtube, Globe, Instagram, Facebook } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 
 const BRAND_ICON_URL = '/favicon.png';
@@ -8,6 +8,7 @@ export default function Navbar({
   darkMode,
   setDarkMode,
   channel,
+  socials,
   episodeCount,
   isSyncing
 }) {
@@ -189,7 +190,7 @@ export default function Navbar({
             ))}
           </div>
 
-          <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/70">
+          <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/70 space-y-2">
             <a
               href={channelUrl}
               target="_blank"
@@ -202,6 +203,31 @@ export default function Navbar({
                 {t('nav.subscribe')} {brandHandle}
               </span>
             </a>
+
+            {socials && (
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={socials.instagram.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold border border-pink-500/25 bg-pink-500/10 text-pink-700 dark:text-pink-300 hover:bg-pink-500/15 transition-colors"
+                >
+                  <Instagram className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{socials.instagram.handle}</span>
+                </a>
+                <a
+                  href={socials.facebook.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold border border-blue-500/25 bg-blue-500/10 text-blue-700 dark:text-blue-300 hover:bg-blue-500/15 transition-colors"
+                >
+                  <Facebook className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{socials.facebook.handle}</span>
+                </a>
+              </div>
+            )}
           </div>
         </nav>
       )}

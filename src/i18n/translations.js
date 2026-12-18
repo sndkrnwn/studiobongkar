@@ -121,7 +121,8 @@ export const TRANSLATIONS = {
     },
     footer: {
       builtNote: 'Konten tersinkronisasi secara real-time dari YouTube.',
-      visitYoutube: 'Kunjungi Channel YouTube',
+      visitYoutube: 'YouTube',
+      followUs: 'Ikuti Studio Bongkar',
       lastUpdated: 'Pembaruan terakhir: {time}'
     }
   },
@@ -243,7 +244,8 @@ export const TRANSLATIONS = {
     },
     footer: {
       builtNote: 'Content synced in real time directly from YouTube.',
-      visitYoutube: 'Visit YouTube Channel',
+      visitYoutube: 'YouTube',
+      followUs: 'Follow Studio Bongkar',
       lastUpdated: 'Last synced: {time}'
     }
   }

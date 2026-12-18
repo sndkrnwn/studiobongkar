@@ -6,6 +6,8 @@ import {
   Send,
   CheckCircle2,
   Youtube,
+  Instagram,
+  Facebook,
   Layers,
   AlertCircle,
   X,
@@ -379,6 +381,7 @@ export default function App() {
         darkMode={darkMode}
         setDarkMode={setDarkMode}
         channel={channel}
+        socials={config.socials}
         episodeCount={episodes.length}
         isSyncing={loading || isRefreshing}
       />
@@ -770,15 +773,40 @@ export default function App() {
             </p>
           </div>
 
-          <a
-            href={channel.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 font-bold text-red-600 dark:text-red-400 hover:underline"
-          >
-            <Youtube className="w-4 h-4" />
-            <span>{t('footer.visitYoutube')}</span>
-          </a>
+          <div className="flex flex-wrap items-center justify-center md:justify-end gap-2">
+            <a
+              href={channel.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`YouTube ${channel.handle}`}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-bold bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 hover:bg-red-500/15 transition-colors"
+            >
+              <Youtube className="w-4 h-4 shrink-0" />
+              <span>{channel.handle}</span>
+            </a>
+
+            <a
+              href={config.socials.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Instagram ${config.socials.instagram.handle}`}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-bold bg-pink-500/10 text-pink-700 dark:text-pink-300 border border-pink-500/20 hover:bg-pink-500/15 transition-colors"
+            >
+              <Instagram className="w-4 h-4 shrink-0" />
+              <span>{config.socials.instagram.handle}</span>
+            </a>
+
+            <a
+              href={config.socials.facebook.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Facebook ${config.socials.facebook.handle}`}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-bold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20 hover:bg-blue-500/15 transition-colors"
+            >
+              <Facebook className="w-4 h-4 shrink-0" />
+              <span>{config.socials.facebook.handle}</span>
+            </a>
+          </div>
         </div>
       </footer>
     </div>
