@@ -2,10 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://studiobongkar.com/</loc>
-    <xhtml:link rel="alternate" hreflang="id" href="https://studiobongkar.com/?lang=id" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://studiobongkar.com/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://studiobongkar.com/" />
+    <loc>https://www.studiobongkar.com/</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://www.studiobongkar.com/?lang=id" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.studiobongkar.com/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.studiobongkar.com/" />
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
