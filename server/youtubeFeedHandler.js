@@ -71,14 +71,57 @@ function parseIsoDuration(iso = '') {
 }
 
 function parseCompactCountText(text = '') {
-  const clean = String(text).replace(/,/g, '').trim();
-  const match = clean.match(/([\d.]+)\s*([KMB])?/i);
+  if (text === null || text === undefined) return null;
+  const normalized = String(text)
+    .replace(/[\u00A0\u202F\u2009]/g, ' ')
+    .trim();
+  if (!normalized) return null;
+
+  const isIndonesian = /(rb|ribu|jt|juta|miliar|ditonton|pelanggan|video\b)/i.test(normalized);
+
+  // Match number + optional Indonesian or English suffix (rb, jt, miliar, K, M, B)
+  const match = normalized.match(/(\d+(?:[.,]\d+)*)\s*(rb|ribu|jt|juta|miliar|[KMB])?\b/i);
   if (!match) return null;
-  const base = parseFloat(match[1]);
-  if (Number.isNaN(base)) return null;
-  const multMap = { K: 1e3, M: 1e6, B: 1e9 };
-  const mult = match[2] ? multMap[match[2].toUpperCase()] || 1 : 1;
-  return Math.round(base * mult);
+
+  const rawNum = match[1];
+  const suffix = (match[2] || '').toLowerCase();
+
+  let multiplier = 1;
+  if (suffix === 'rb' || suffix === 'ribu' || suffix === 'k') {
+    multiplier = 1e3;
+  } else if (suffix === 'jt' || suffix === 'juta') {
+    multiplier = 1e6;
+  } else if (suffix === 'miliar' || suffix === 'b') {
+    multiplier = 1e9;
+  } else if (suffix === 'm') {
+    // In Indonesian "M" can mean Miliar (billion), in English "M" means Million
+    multiplier = isIndonesian && !/views?|subscribers?/i.test(normalized) ? 1e9 : 1e6;
+  }
+
+  let numericValue;
+  if (multiplier > 1) {
+    // Compact form (e.g. "2,2 rb" or "1.9K"): comma or dot is a decimal separator
+    numericValue = parseFloat(rawNum.replace(',', '.'));
+  } else if (/^\d{1,3}(\.\d{3})+$/.test(rawNum)) {
+    // Exact integer with dot thousand separators (e.g. "13.596" or "1.447")
+    numericValue = parseInt(rawNum.replace(/\./g, ''), 10);
+  } else if (/^\d{1,3}(,\d{3})+$/.test(rawNum)) {
+    // Exact integer with comma thousand separators (e.g. "13,596")
+    numericValue = parseInt(rawNum.replace(/,/g, ''), 10);
+  } else {
+    numericValue = parseFloat(rawNum.replace(/,/g, ''));
+  }
+
+  if (!Number.isFinite(numericValue)) return null;
+  return Math.round(numericValue * multiplier);
+}
+
+function parseExactInteger(value) {
+  if (value === null || value === undefined) return null;
+  const clean = String(value).replace(/[\s,.\u00A0]/g, '');
+  if (!/^\d+$/.test(clean)) return null;
+  const num = Number(clean);
+  return Number.isSafeInteger(num) ? num : null;
 }
 
 function normalizeHandle(raw = '@studiobongkaryt') {
@@ -140,6 +183,12 @@ function extractAttr(xml, tagName, attrName) {
   return match ? decodeHtmlEntities(match[1].trim()) : '';
 }
 
+function looksLikeIndonesian(text = '') {
+  return /\b(yang|kok|bisa|cara|ternyata|bukan|tanpa|gimana|kenapa|bikin|dengan|untuk|dari|pada|ini|atau|dalam|jadi|tidak|nggak)\b/i.test(
+    String(text)
+  );
+}
+
 /**
  * Translates text in real time via Google Translate public endpoint with MyMemory fallback,
  * preserving newlines and returning { text, detectedSourceLang, translated }.
@@ -148,6 +197,11 @@ async function translateText(text, targetLang) {
   const trimmed = String(text || '').trim();
   if (!trimmed) {
     return { text: '', detectedSourceLang: null, translated: false };
+  }
+
+  // Keep authentic Indonesian text untouched when target language is Indonesian
+  if (targetLang === 'id' && looksLikeIndonesian(trimmed)) {
+    return { text: trimmed, detectedSourceLang: 'id', translated: false };
   }
 
   const cacheKey = `${targetLang}::${trimmed}`;
@@ -500,7 +554,7 @@ function extractVideoStubsFromInitialData(initialData, defaultIsShort = false) {
   return Array.from(seen.values());
 }
 
-async function fetchVideoWatchDetails(stub) {
+async function fetchVideoWatchDetails(stub, attempt = 0) {
   try {
     const res = await fetch(`https://www.youtube.com/watch?v=${encodeURIComponent(stub.id)}`, {
       redirect: 'follow',
@@ -512,16 +566,34 @@ async function fetchVideoWatchDetails(stub) {
     const vd = pr?.videoDetails || {};
     const mf = pr?.microformat?.playerMicroformatRenderer || {};
 
-    const lengthSeconds = vd.lengthSeconds ? Number(vd.lengthSeconds) : null;
+    const lengthSeconds = parseExactInteger(vd.lengthSeconds) ?? parseExactInteger(mf.lengthSeconds);
     const duration = formatSecondsDuration(lengthSeconds) || stub.duration || null;
-    const title = vd.title || stub.title || '';
+    const title = vd.title || mf.title?.simpleText || stub.title || '';
     const description = vd.shortDescription || mf.description?.simpleText || '';
-    const viewCount =
-      vd.viewCount && /^\d+$/.test(String(vd.viewCount))
-        ? Number(vd.viewCount)
-        : stub.viewCount ?? null;
+
+    // Exact integer view count priority: videoDetails -> microformat -> ytInitialData originalViewCount -> meta interactionCount
+    const origViewMatch = html.match(/"originalViewCount"\s*:\s*"(\d+)"/);
+    const metaInteractionMatch = html.match(
+      /<meta\s+itemprop="interactionCount"\s+content="(\d+)"/i
+    );
+    const exactViewCount =
+      parseExactInteger(vd.viewCount) ??
+      parseExactInteger(mf.viewCount) ??
+      parseExactInteger(origViewMatch?.[1]) ??
+      parseExactInteger(metaInteractionMatch?.[1]);
+
+    // Retry once if YouTube returned an incomplete watch shell without exact view count
+    if (exactViewCount === null && attempt < 1) {
+      await new Promise((r) => setTimeout(r, 250));
+      return fetchVideoWatchDetails(stub, attempt + 1);
+    }
+
+    const viewCount = exactViewCount ?? stub.viewCount ?? null;
+
     const likeCount =
-      mf.likeCount && /^\d+$/.test(String(mf.likeCount)) ? Number(mf.likeCount) : null;
+      parseExactInteger(mf.likeCount) ??
+      parseExactInteger(html.match(/"likeCount"\s*:\s*(\d+)/)?.[1]) ??
+      null;
     const publishedAt = mf.publishDate || mf.uploadDate || '';
     const isShort =
       stub.isShort ||
@@ -548,6 +620,10 @@ async function fetchVideoWatchDetails(stub) {
         : `https://www.youtube.com/watch?v=${stub.id}`
     };
   } catch {
+    if (attempt < 1) {
+      await new Promise((r) => setTimeout(r, 250));
+      return fetchVideoWatchDetails(stub, attempt + 1);
+    }
     return {
       id: stub.id,
       title: stub.title || '',
@@ -577,9 +653,13 @@ async function fetchViaYouTubeChannelPages({ handle, channelId }) {
     ? `https://www.youtube.com/channel/${encodeURIComponent(channelId)}`
     : `https://www.youtube.com/@${encodeURIComponent(handleWithoutAt)}`;
 
-  const [shortsRes, videosRes] = await Promise.allSettled([
+  const [shortsRes, videosRes, aboutRes] = await Promise.allSettled([
     fetch(`${baseChannelUrl}/shorts`, { redirect: 'follow', headers: YT_HEADERS }),
-    fetch(`${baseChannelUrl}/videos`, { redirect: 'follow', headers: YT_HEADERS })
+    fetch(`${baseChannelUrl}/videos`, { redirect: 'follow', headers: YT_HEADERS }),
+    fetch(`${baseChannelUrl}/about`, {
+      redirect: 'follow',
+      headers: { ...YT_HEADERS, 'Accept-Language': 'en-US,en;q=0.9' }
+    })
   ]);
 
   let channel = null;
@@ -610,14 +690,60 @@ async function fetchViaYouTubeChannelPages({ handle, channelId }) {
     throw new Error(`Unable to read live YouTube channel page for ${normalizedHandle}`);
   }
 
-  const stubList = Array.from(mergedStubs.values()).slice(0, 24);
-  const enrichedVideos = await runWithConcurrency(stubList, 6, fetchVideoWatchDetails);
+  // Enrich channel stats from /about (official cumulative views, subscribers, total videos)
+  let aboutViewCount = null;
+  if (aboutRes.status === 'fulfilled' && aboutRes.value.ok) {
+    try {
+      const aboutHtml = await aboutRes.value.text();
+      const aboutViewsText =
+        aboutHtml.match(/"viewCountText"\s*:\s*"([^"]+)"/)?.[1] ||
+        aboutHtml.match(/"viewCountText"\s*:\s*\{\s*"simpleText"\s*:\s*"([^"]+)"/)?.[1] ||
+        null;
+      const aboutSubsText =
+        aboutHtml.match(/"subscriberCountText"\s*:\s*"([^"]+)"/)?.[1] || null;
+      const aboutVidsText =
+        aboutHtml.match(/"videoCountText"\s*:\s*"([^"]+)"/)?.[1] || null;
+
+      if (aboutViewsText) {
+        aboutViewCount = parseCompactCountText(aboutViewsText);
+      }
+      if (aboutSubsText && channel.subscriberCount === null) {
+        channel.subscriberCount = parseCompactCountText(aboutSubsText);
+        channel.subscriberCountText = aboutSubsText;
+      }
+      if (aboutVidsText) {
+        const parsedVids = parseCompactCountText(aboutVidsText);
+        if (parsedVids !== null) {
+          channel.videoCount = parsedVids;
+          channel.videoCountText = aboutVidsText;
+        }
+      }
+    } catch {
+      // Non-fatal; cumulative views will fall back to sum of exact video views
+    }
+  }
+
+  const stubList = Array.from(mergedStubs.values()).slice(0, 50);
+  const enrichedVideos = await runWithConcurrency(stubList, 4, (stub) =>
+    fetchVideoWatchDetails(stub, 0)
+  );
 
   enrichedVideos.sort((a, b) => {
     const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
     const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
     return tb - ta;
   });
+
+  // Compute accurate cumulative views:
+  // Use the higher of YouTube's /about total (which lags ~12-24h for brand-new uploads)
+  // and the exact sum of all live fetched videos so the total is never smaller than visible videos.
+  const sumExactVideoViews = enrichedVideos.reduce(
+    (sum, v) => sum + (typeof v.viewCount === 'number' && v.viewCount > 0 ? v.viewCount : 0),
+    0
+  );
+  if (aboutViewCount !== null || sumExactVideoViews > 0) {
+    channel.viewCount = Math.max(aboutViewCount || 0, sumExactVideoViews);
+  }
 
   if (channel.videoCount === null && enrichedVideos.length > 0) {
     channel.videoCount = enrichedVideos.length;
@@ -691,7 +817,7 @@ async function fetchViaYouTubeDataApi({ handle, channelId, apiKey }) {
   const plParams = new URLSearchParams({
     part: 'snippet,contentDetails',
     playlistId: uploadsPlaylistId,
-    maxResults: '25',
+    maxResults: '50',
     key: apiKey
   });
   const plRes = await fetch(
@@ -752,6 +878,14 @@ async function fetchViaYouTubeDataApi({ handle, channelId, apiKey }) {
           : `https://www.youtube.com/watch?v=${v.id}`
       };
     });
+  }
+
+  const sumApiViews = videos.reduce(
+    (sum, v) => sum + (typeof v.viewCount === 'number' && v.viewCount > 0 ? v.viewCount : 0),
+    0
+  );
+  if (channel.viewCount !== null || sumApiViews > 0) {
+    channel.viewCount = Math.max(channel.viewCount || 0, sumApiViews);
   }
 
   return {

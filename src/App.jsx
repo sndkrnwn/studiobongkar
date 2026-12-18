@@ -28,22 +28,25 @@ import {
 import {
   buildEpisodesFromLivePayload,
   formatCompactNumber,
+  formatNumber,
   formatRelativeSyncTime
 } from './services/episodeParser';
 
-const THEME_STORAGE_KEY = 'sb_theme_preference';
+const THEME_STORAGE_KEY = 'sb_theme_v2';
+const LEGACY_THEME_STORAGE_KEY = 'sb_theme_preference';
 const SUGGESTIONS_STORAGE_KEY = 'sb_user_topic_suggestions_v1';
 const AUTO_REFRESH_MS = 3 * 60 * 1000;
 
 function getInitialDarkMode() {
   try {
+    localStorage.removeItem(LEGACY_THEME_STORAGE_KEY);
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'dark') return true;
     if (saved === 'light') return false;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches || false;
   } catch {
-    return false;
+    // Fallback safely to light mode
   }
+  return false;
 }
 
 function getInitialUrlParams() {
@@ -260,26 +263,41 @@ export default function App() {
   // Compute live aggregate stats directly from fetched channel / videos
   const liveStats = useMemo(() => {
     const totalLoadedViews = episodes.reduce(
-      (sum, ep) => sum + (typeof ep.viewCount === 'number' ? ep.viewCount : 0),
+      (sum, ep) => sum + (typeof ep.viewCount === 'number' && ep.viewCount > 0 ? ep.viewCount : 0),
       0
+    );
+
+    const exactTotalViews = Math.max(
+      typeof channel.viewCount === 'number' && channel.viewCount > 0 ? channel.viewCount : 0,
+      totalLoadedViews
     );
 
     const subscriberDisplay =
       channel.subscriberCount !== null && channel.subscriberCount !== undefined
-        ? formatCompactNumber(channel.subscriberCount, lang)
+        ? channel.subscriberCount >= 1_000_000
+          ? formatCompactNumber(channel.subscriberCount, lang)
+          : formatNumber(channel.subscriberCount, lang)
         : channel.subscriberCountText || null;
 
     const viewsDisplay =
-      channel.viewCount !== null && channel.viewCount !== undefined
-        ? formatCompactNumber(channel.viewCount, lang)
-        : totalLoadedViews > 0
-          ? formatCompactNumber(totalLoadedViews, lang)
-          : null;
+      exactTotalViews > 0
+        ? exactTotalViews >= 1_000_000
+          ? formatCompactNumber(exactTotalViews, lang)
+          : formatNumber(exactTotalViews, lang)
+        : null;
+
+    const viewsExactTitle = exactTotalViews > 0 ? formatNumber(exactTotalViews, lang) : undefined;
+
+    const totalVideos = Math.max(
+      typeof channel.videoCount === 'number' ? channel.videoCount : 0,
+      episodes.length
+    );
 
     return {
-      videoCount: episodes.length > 0 ? String(channel.videoCount || episodes.length) : null,
+      videoCount: totalVideos > 0 ? formatNumber(totalVideos, lang) : null,
       subscriberDisplay,
-      viewsDisplay
+      viewsDisplay,
+      viewsExactTitle
     };
   }, [channel, episodes, lang]);
 
@@ -439,7 +457,10 @@ export default function App() {
                 )}
 
                 {liveStats.viewsDisplay && (
-                  <div className="px-3.5 py-2.5 rounded-2xl bg-white/85 dark:bg-slate-900/65 border border-slate-200/80 dark:border-cyan-400/15 col-span-2 sm:col-span-1">
+                  <div
+                    className="px-3.5 py-2.5 rounded-2xl bg-white/85 dark:bg-slate-900/65 border border-slate-200/80 dark:border-cyan-400/15 col-span-2 sm:col-span-1"
+                    title={liveStats.viewsExactTitle}
+                  >
                     <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
                       <Eye className="w-3.5 h-3.5 text-amber-500" />
                       <span>{t('hero.statViews')}</span>

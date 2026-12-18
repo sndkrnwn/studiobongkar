@@ -1,4 +1,4 @@
-const LIVE_CACHE_KEY_PREFIX = 'sb_youtube_live_cache_v4_';
+const LIVE_CACHE_KEY_PREFIX = 'sb_youtube_live_cache_v5_';
 const LIVE_CACHE_TTL_MS = 3 * 60 * 1000;
 
 function getCacheKey(lang = 'id') {
