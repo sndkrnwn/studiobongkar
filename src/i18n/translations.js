@@ -127,7 +127,7 @@ export const TRANSLATIONS = {
       lastUpdated: 'Pembaruan terakhir: {time}'
     },
     pwa: {
-      installNav: 'Install App',
+      installNav: 'Pasang App',
       bannerTitle: 'Pasang Studio Bongkar',
       bannerSubtitle: 'Tambahkan ke layar utama untuk akses cepat seperti aplikasi & dukungan offline.',
       installButton: 'Tambahkan ke Layar Utama',

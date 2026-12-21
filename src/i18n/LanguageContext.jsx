@@ -1,8 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { TRANSLATIONS, SUPPORTED_LANGS } from './translations';
 
-const LANG_STORAGE_KEY = 'sb_lang_v2';
-const LEGACY_LANG_STORAGE_KEY = 'sb_preferred_lang';
+const LEGACY_LANG_KEYS = ['sb_preferred_lang', 'sb_lang_v2'];
 
 const LanguageContext = createContext(null);
 
@@ -14,7 +13,7 @@ function extractUrlLang() {
       return fromSearch;
     }
 
-    // Also handle URLs where query param appears after hash (e.g. /#top?lang=id)
+    // Also handle URLs where query param appears after hash (e.g. /#top?lang=en)
     const hash = window.location.hash || '';
     const qIdx = hash.indexOf('?');
     if (qIdx !== -1) {
@@ -30,25 +29,20 @@ function extractUrlLang() {
   return null;
 }
 
+/**
+ * Default language is ALWAYS Bahasa Indonesia ('id').
+ * English ('en') is only active when explicitly requested via `?lang=en` or clicked by the user.
+ */
 function resolveInitialLanguage() {
   try {
-    // Clean up legacy key from older builds that auto-detected browser language
-    localStorage.removeItem(LEGACY_LANG_STORAGE_KEY);
-
-    const urlLang = extractUrlLang();
-    if (urlLang) {
-      localStorage.setItem(LANG_STORAGE_KEY, urlLang);
-      return urlLang;
-    }
-
-    const stored = localStorage.getItem(LANG_STORAGE_KEY);
-    if (stored === 'id' || stored === 'en') {
-      return stored;
-    }
+    // Clear any stale language preference saved by earlier builds
+    LEGACY_LANG_KEYS.forEach((key) => localStorage.removeItem(key));
   } catch {
-    // Fallback safely to Indonesian
+    // Ignore storage errors
   }
-  return 'id';
+
+  const urlLang = extractUrlLang();
+  return urlLang === 'en' ? 'en' : 'id';
 }
 
 function getNestedValue(obj, path) {
@@ -64,30 +58,29 @@ export function LanguageProvider({ children }) {
     const normalized = nextLang === 'en' ? 'en' : 'id';
     setLangState(normalized);
     try {
-      localStorage.setItem(LANG_STORAGE_KEY, normalized);
       const url = new URL(window.location.href);
-      url.searchParams.set('lang', normalized);
+      if (normalized === 'en') {
+        url.searchParams.set('lang', 'en');
+      } else {
+        url.searchParams.delete('lang');
+      }
       window.history.replaceState({}, '', url.toString());
     } catch {
-      // Ignore storage / history errors
+      // Ignore history errors
     }
   }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    try {
-      localStorage.setItem(LANG_STORAGE_KEY, lang);
-    } catch {
-      // Ignore storage errors
-    }
   }, [lang]);
 
   // Keep state synced if URL query changes via back/forward or hash navigation
   useEffect(() => {
     const handleLocationChange = () => {
       const urlLang = extractUrlLang();
-      if (urlLang && urlLang !== lang) {
-        setLangState(urlLang);
+      const target = urlLang === 'en' ? 'en' : 'id';
+      if (target !== lang) {
+        setLangState(target);
       }
     };
     window.addEventListener('popstate', handleLocationChange);
