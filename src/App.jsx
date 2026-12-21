@@ -92,14 +92,6 @@ function CatalogSkeleton() {
           </div>
         </div>
       ))}
-      {/* PWA Add-to-Home-Screen (A2HS) Prompt */}
-      <InstallAppPrompt
-        showBanner={pwaInstall.showBanner}
-        isIOS={pwaInstall.isIOS}
-        showIOSGuide={pwaInstall.showIOSGuide}
-        onInstall={pwaInstall.triggerInstall}
-        onDismiss={pwaInstall.dismissBanner}
-      />
     </div>
   );
 }
