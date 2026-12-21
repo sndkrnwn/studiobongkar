@@ -136,6 +136,12 @@ export const TRANSLATIONS = {
       iosSubtitle: 'Pasang di layar utama iPhone/iPad Anda dalam 2 langkah:',
       iosStep1: '1. Ketuk tombol Bagikan (Share) di browser Safari.',
       iosStep2: '2. Pilih "Tambahkan ke Layar Utama" (Add to Home Screen).'
+    },
+    network: {
+      offlineTitle: 'Anda sedang dalam mode offline.',
+      offlineSubtitle: 'Menampilkan konten tersimpan terakhir. Pembaruan real-time akan aktif kembali saat internet tersambung.',
+      retryButton: 'Coba Lagi',
+      backOnline: 'Kembali online! Menyinkronkan data terbaru dari YouTube...'
     }
   },
   en: {
@@ -271,6 +277,12 @@ export const TRANSLATIONS = {
       iosSubtitle: 'Add to your iPhone/iPad home screen in 2 quick steps:',
       iosStep1: '1. Tap the Share button in Safari.',
       iosStep2: '2. Select "Add to Home Screen".'
+    },
+    network: {
+      offlineTitle: 'You are currently offline.',
+      offlineSubtitle: 'Showing cached content. Real-time updates will resume automatically when your connection returns.',
+      retryButton: 'Try Again',
+      backOnline: 'Back online! Syncing latest YouTube data...'
     }
   }
 };

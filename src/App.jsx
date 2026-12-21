@@ -21,9 +21,11 @@ import Navbar from './components/Navbar';
 import ShortsSlider from './components/ShortsSlider';
 import EpisodeDetailSection from './components/EpisodeDetailSection';
 import InstallAppPrompt from './components/InstallAppPrompt';
+import OfflineNotice from './components/OfflineNotice';
 import { useLanguage } from './i18n/LanguageContext';
 import { useSEO } from './hooks/useSEO';
 import { usePWAInstall } from './hooks/usePWAInstall';
+import { useNetworkStatus } from './hooks/useNetworkStatus';
 import {
   getChannelConfig,
   loadLiveCache,
@@ -163,6 +165,10 @@ export default function App() {
     },
     [lang]
   );
+
+  const { isOnline, justReconnected } = useNetworkStatus({
+    onReconnect: () => syncLiveYouTube({ targetLang: lang, forceRefresh: true, silent: false })
+  });
 
   // Instant localized cache switch + real-time sync whenever language changes, plus periodic refresh
   useEffect(() => {
@@ -389,6 +395,12 @@ export default function App() {
         isSyncing={loading || isRefreshing}
         canInstallApp={pwaInstall.canInstall}
         onInstallApp={pwaInstall.triggerInstall}
+      />
+
+      <OfflineNotice
+        isOnline={isOnline}
+        justReconnected={justReconnected}
+        onRetry={() => syncLiveYouTube({ forceRefresh: true, silent: false })}
       />
 
       <main
