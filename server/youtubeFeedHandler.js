@@ -16,6 +16,7 @@
 
 const MEMORY_CACHE_TTL_MS = 90 * 1000;
 const TRANSLATION_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours per unique text+lang
+const TOP_VIDEOS_LIMIT = 10;
 
 const memoryCache = new Map();
 const translationCache = new Map();
@@ -291,6 +292,19 @@ async function runWithConcurrency(items, limit, worker) {
   const workers = Array.from({ length: Math.min(limit, items.length) }, () => next());
   await Promise.all(workers);
   return results;
+}
+
+function selectTopViewedVideos(videos = [], limit = TOP_VIDEOS_LIMIT) {
+  return [...videos]
+    .sort((a, b) => {
+      const va = typeof a.viewCount === 'number' ? a.viewCount : -1;
+      const vb = typeof b.viewCount === 'number' ? b.viewCount : -1;
+      if (vb !== va) return vb - va;
+      const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+      const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+      return tb - ta;
+    })
+    .slice(0, limit);
 }
 
 /**
@@ -734,9 +748,7 @@ async function fetchViaYouTubeChannelPages({ handle, channelId }) {
     return tb - ta;
   });
 
-  // Compute accurate cumulative views:
-  // Use the higher of YouTube's /about total (which lags ~12-24h for brand-new uploads)
-  // and the exact sum of all live fetched videos so the total is never smaller than visible videos.
+  // Compute accurate cumulative views across ALL fetched channel videos before limiting list to Top 10:
   const sumExactVideoViews = enrichedVideos.reduce(
     (sum, v) => sum + (typeof v.viewCount === 'number' && v.viewCount > 0 ? v.viewCount : 0),
     0
@@ -749,9 +761,11 @@ async function fetchViaYouTubeChannelPages({ handle, channelId }) {
     channel.videoCount = enrichedVideos.length;
   }
 
+  const topVideos = selectTopViewedVideos(enrichedVideos, TOP_VIDEOS_LIMIT);
+
   return {
     channel,
-    videos: enrichedVideos,
+    videos: topVideos,
     source: 'youtube-live-channel',
     fetchedAt: new Date().toISOString()
   };
@@ -890,7 +904,7 @@ async function fetchViaYouTubeDataApi({ handle, channelId, apiKey }) {
 
   return {
     channel,
-    videos,
+    videos: selectTopViewedVideos(videos, TOP_VIDEOS_LIMIT),
     source: 'youtube-api-v3',
     fetchedAt: new Date().toISOString()
   };
@@ -911,6 +925,12 @@ async function fetchViaAtomFeedFallback({ handle, channelId }) {
   const xmlText = await feedRes.text();
   const parsed = parseAtomXmlFeed(xmlText, normalizedHandle);
 
+  const topAtomVideos = selectTopViewedVideos(parsed.videos, TOP_VIDEOS_LIMIT);
+  const sumAtomViews = parsed.videos.reduce(
+    (sum, v) => sum + (typeof v.viewCount === 'number' && v.viewCount > 0 ? v.viewCount : 0),
+    0
+  );
+
   return {
     channel: {
       id: channelId,
@@ -923,9 +943,9 @@ async function fetchViaAtomFeedFallback({ handle, channelId }) {
       subscriberCountText: null,
       videoCount: parsed.videos.length,
       videoCountText: null,
-      viewCount: null
+      viewCount: sumAtomViews > 0 ? sumAtomViews : null
     },
-    videos: parsed.videos,
+    videos: topAtomVideos,
     source: 'youtube-atom-live',
     fetchedAt: new Date().toISOString()
   };

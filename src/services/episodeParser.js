@@ -223,11 +223,19 @@ export function buildEpisodesFromLivePayload(payload, lang = 'id', t) {
   if (!payload || !Array.isArray(payload.videos)) return [];
 
   const channel = payload.channel || {};
-  const total = payload.videos.length;
+  const topVideos = [...payload.videos]
+    .sort((a, b) => {
+      const va = typeof a.viewCount === 'number' ? a.viewCount : -1;
+      const vb = typeof b.viewCount === 'number' ? b.viewCount : -1;
+      if (vb !== va) return vb - va;
+      const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+      const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+      return tb - ta;
+    })
+    .slice(0, 10);
 
-  return payload.videos.map((video, idx) => {
-    const epIndex = total - idx;
-    const epNumber = `EP ${String(epIndex).padStart(2, '0')}`;
+  return topVideos.map((video, idx) => {
+    const epNumber = `TOP #${idx + 1}`;
     const fullText = `${video.title || ''} ${video.originalTitle || ''} ${video.description || ''} ${
       video.originalDescription || ''
     } ${(video.tags || []).join(' ')}`;

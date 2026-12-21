@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sun, Moon, Menu, X, Youtube, Globe, Instagram, Facebook } from 'lucide-react';
+import { Sun, Moon, Menu, X, Youtube, Globe, Instagram, Facebook, Download } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 
 const BRAND_ICON_URL = '/favicon.png';
@@ -10,7 +10,9 @@ export default function Navbar({
   channel,
   socials,
   episodeCount,
-  isSyncing
+  isSyncing,
+  canInstallApp,
+  onInstallApp
 }) {
   const { lang, setLang, t, supportedLangs } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -33,6 +35,7 @@ export default function Navbar({
   const brandName = channel?.name || 'Studio Bongkar';
   const brandHandle = channel?.handle || '@studiobongkaryt';
   const channelUrl = channel?.url || `https://www.youtube.com/${brandHandle}`;
+  const subscribeUrl = `${channelUrl}${channelUrl.includes('?') ? '&' : '?'}sub_confirmation=1`;
 
   const navLinks = [
     {
@@ -147,9 +150,21 @@ export default function Navbar({
             {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
 
+          {/* Optional Desktop A2HS Install App CTA */}
+          {canInstallApp && (
+            <button
+              type="button"
+              onClick={onInstallApp}
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-emerald-500/30 bg-emerald-50/90 dark:bg-cyan-950/60 text-emerald-800 dark:text-cyan-200 hover:bg-emerald-100 dark:hover:bg-cyan-900/60 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{t('pwa.installNav')}</span>
+            </button>
+          )}
+
           {/* Desktop Subscribe CTA */}
           <a
-            href={channelUrl}
+            href={subscribeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-sm transition-colors"
@@ -191,8 +206,22 @@ export default function Navbar({
           </div>
 
           <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/70 space-y-2">
+            {canInstallApp && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onInstallApp();
+                }}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold border border-emerald-500/30 bg-emerald-50 dark:bg-cyan-950/60 text-emerald-800 dark:text-cyan-200 transition-colors"
+              >
+                <Download className="w-4 h-4" />
+                <span>{t('pwa.installButton')}</span>
+              </button>
+            )}
+
             <a
-              href={channelUrl}
+              href={subscribeUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileOpen(false)}

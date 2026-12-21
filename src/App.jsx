@@ -20,8 +20,10 @@ import {
 import Navbar from './components/Navbar';
 import ShortsSlider from './components/ShortsSlider';
 import EpisodeDetailSection from './components/EpisodeDetailSection';
+import InstallAppPrompt from './components/InstallAppPrompt';
 import { useLanguage } from './i18n/LanguageContext';
 import { useSEO } from './hooks/useSEO';
+import { usePWAInstall } from './hooks/usePWAInstall';
 import {
   getChannelConfig,
   loadLiveCache,
@@ -90,6 +92,14 @@ function CatalogSkeleton() {
           </div>
         </div>
       ))}
+      {/* PWA Add-to-Home-Screen (A2HS) Prompt */}
+      <InstallAppPrompt
+        showBanner={pwaInstall.showBanner}
+        isIOS={pwaInstall.isIOS}
+        showIOSGuide={pwaInstall.showIOSGuide}
+        onInstall={pwaInstall.triggerInstall}
+        onDismiss={pwaInstall.dismissBanner}
+      />
     </div>
   );
 }
@@ -98,6 +108,7 @@ export default function App() {
   const { lang, t } = useLanguage();
   const config = useMemo(() => getChannelConfig(), []);
   const initialParams = useMemo(() => getInitialUrlParams(), []);
+  const pwaInstall = usePWAInstall();
 
   const [darkMode, setDarkMode] = useState(getInitialDarkMode);
 
@@ -384,6 +395,8 @@ export default function App() {
         socials={config.socials}
         episodeCount={episodes.length}
         isSyncing={loading || isRefreshing}
+        canInstallApp={pwaInstall.canInstall}
+        onInstallApp={pwaInstall.triggerInstall}
       />
 
       <main
@@ -478,8 +491,18 @@ export default function App() {
 
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
               <a
+                href={`${channel.url}${channel.url.includes('?') ? '&' : '?'}sub_confirmation=1`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-500 text-white shadow-md shadow-red-600/20 transition-all"
+              >
+                <Youtube className="w-4 h-4 shrink-0" />
+                <span>{t('hero.ctaSubscribe')}</span>
+              </a>
+
+              <a
                 href="#katalog-shorts"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition-all"
               >
                 <Layers className="w-4 h-4 shrink-0" />
                 <span>
@@ -493,7 +516,7 @@ export default function App() {
                 type="button"
                 onClick={() => syncLiveYouTube({ forceRefresh: true, silent: false })}
                 disabled={isRefreshing}
-                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold border border-slate-300 dark:border-cyan-400/25 bg-white/90 dark:bg-slate-900/70 text-slate-800 dark:text-cyan-200 hover:border-emerald-500 transition-colors disabled:opacity-60"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold border border-slate-300 dark:border-cyan-400/25 bg-white/90 dark:bg-slate-900/70 text-slate-800 dark:text-cyan-200 hover:border-emerald-500 transition-colors disabled:opacity-60"
               >
                 <RefreshCw className={`w-4 h-4 shrink-0 ${isRefreshing ? 'animate-spin' : ''}`} />
                 <span>{isRefreshing ? t('hero.ctaRefreshing') : t('hero.ctaRefresh')}</span>
@@ -809,6 +832,14 @@ export default function App() {
           </div>
         </div>
       </footer>
+      {/* PWA Add-to-Home-Screen (A2HS) Prompt */}
+      <InstallAppPrompt
+        showBanner={pwaInstall.showBanner}
+        isIOS={pwaInstall.isIOS}
+        showIOSGuide={pwaInstall.showIOSGuide}
+        onInstall={pwaInstall.triggerInstall}
+        onDismiss={pwaInstall.dismissBanner}
+      />
     </div>
   );
 }

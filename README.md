@@ -13,6 +13,10 @@ Website pendamping resmi channel YouTube **Studio Bongkar** yang 100% **Real-Tim
   - Deep-link URL per episode & bahasa (`/?v=<videoId>&lang=id|en`).
 - **Multilingual (`ID` & `EN`)**:
   - Default Bahasa Indonesia (`ID`) dengan switcher `ID | EN` di Navbar, tersimpan di `localStorage`, mendukung query `?lang=id|en`, serta otomatis menerjemahkan judul & deskripsi video YouTube secara real-time saat berpindah bahasa.
+- **PWA & A2HS (Add to Home Screen)**:
+  - Dilengkapi `site.webmanifest` (ikon 192px, 512px, maskable, Apple Touch Icon), Service Worker (`public/sw.js`) dengan dukungan offline cache, serta prompt instalasi A2HS otomatis (Android/Desktop Chrome & panduan Safari iOS).
+- **Top 10 Video Views Teratas**:
+  - Katalog secara otomatis mengurutkan 10 video dengan views tertinggi secara real-time sambil tetap menampilkan total tayangan akumulatif keseluruhan channel.
 - **Mobile-First Responsive & Aksesibel**:
   - Drawer navigasi responsif, horizontal slider adaptif untuk mobile, player 9:16 proporsional, skip-to-content link, serta Dark/Light mode.
 

@@ -39,8 +39,9 @@ export const TRANSLATIONS = {
       headlineHighlight: 'Benda Sehari-hari',
       subtitle:
         'Setiap video YouTube terbaru dari {brand} hadir otomatis secara real-time—dilengkapi bedah mekanisme sains, alur segmen, dan tautan referensi resmi.',
-      ctaExplore: 'Jelajahi {count} Episode',
-      ctaExploreLoading: 'Jelajahi Katalog',
+      ctaExplore: 'Lihat Top {count} Video',
+      ctaExploreLoading: 'Lihat Top 10 Video',
+      ctaSubscribe: 'Subscribe YouTube',
       ctaRefresh: 'Perbarui Data',
       ctaRefreshing: 'Memperbarui...',
       statVideos: 'Episode Live',
@@ -59,9 +60,9 @@ export const TRANSLATIONS = {
       science: 'Sains'
     },
     catalog: {
-      heading: 'Katalog Episode YouTube',
+      heading: 'Top 10 Video Views Teratas',
       subheading:
-        'Seluruh daftar video diambil langsung secara real-time dari channel {handle}. Pilih episode untuk membaca bedah mekanisme lengkapnya.',
+        'Menampilkan 10 video dengan tayangan tertinggi secara real-time dari channel {handle}. Pilih episode untuk membaca bedah mekanisme lengkapnya.',
       searchPlaceholder: 'Cari judul, topik, atau tagar...',
       clearSearch: 'Hapus pencarian',
       showingCount: 'Menampilkan {count} episode',
@@ -124,6 +125,17 @@ export const TRANSLATIONS = {
       visitYoutube: 'YouTube',
       followUs: 'Ikuti Studio Bongkar',
       lastUpdated: 'Pembaruan terakhir: {time}'
+    },
+    pwa: {
+      installNav: 'Install App',
+      bannerTitle: 'Pasang Studio Bongkar',
+      bannerSubtitle: 'Tambahkan ke layar utama untuk akses cepat seperti aplikasi & dukungan offline.',
+      installButton: 'Tambahkan ke Layar Utama',
+      laterButton: 'Nanti',
+      dismissLabel: 'Tutup prompt instalasi',
+      iosSubtitle: 'Pasang di layar utama iPhone/iPad Anda dalam 2 langkah:',
+      iosStep1: '1. Ketuk tombol Bagikan (Share) di browser Safari.',
+      iosStep2: '2. Pilih "Tambahkan ke Layar Utama" (Add to Home Screen).'
     }
   },
   en: {
@@ -161,8 +173,9 @@ export const TRANSLATIONS = {
       headlineHighlight: 'Everyday Objects',
       subtitle:
         'Every new YouTube upload from {brand} appears here in real time—complete with structured science breakdowns, segment timelines, and official references.',
-      ctaExplore: 'Explore {count} Episodes',
-      ctaExploreLoading: 'Explore Catalog',
+      ctaExplore: 'Explore Top {count} Videos',
+      ctaExploreLoading: 'Explore Top 10 Videos',
+      ctaSubscribe: 'Subscribe on YouTube',
       ctaRefresh: 'Refresh Live Feed',
       ctaRefreshing: 'Refreshing...',
       statVideos: 'Live Episodes',
@@ -181,9 +194,9 @@ export const TRANSLATIONS = {
       science: 'Science'
     },
     catalog: {
-      heading: 'Live YouTube Episode Catalog',
+      heading: 'Top 10 Most Viewed Videos',
       subheading:
-        'All videos are fetched live from {handle} with zero hardcoded lists. Select an episode below to read its full science breakdown.',
+        'Showing the top 10 highest-viewed videos in real time from {handle}. Select an episode below to read its full science breakdown.',
       searchPlaceholder: 'Search titles, topics, or hashtags...',
       clearSearch: 'Clear search',
       showingCount: 'Showing {count} episodes',
@@ -247,6 +260,17 @@ export const TRANSLATIONS = {
       visitYoutube: 'YouTube',
       followUs: 'Follow Studio Bongkar',
       lastUpdated: 'Last synced: {time}'
+    },
+    pwa: {
+      installNav: 'Install App',
+      bannerTitle: 'Install Studio Bongkar',
+      bannerSubtitle: 'Add to your home screen for instant app-like access and offline reading.',
+      installButton: 'Add to Home Screen',
+      laterButton: 'Later',
+      dismissLabel: 'Dismiss install prompt',
+      iosSubtitle: 'Add to your iPhone/iPad home screen in 2 quick steps:',
+      iosStep1: '1. Tap the Share button in Safari.',
+      iosStep2: '2. Select "Add to Home Screen".'
     }
   }
 };
