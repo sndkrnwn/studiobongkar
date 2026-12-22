@@ -297,13 +297,37 @@ async function runWithConcurrency(items, limit, worker) {
 function selectFeaturedVideos(videos = [], topLimit = TOP_VIDEOS_LIMIT) {
   if (!Array.isArray(videos) || videos.length === 0) return [];
 
-  // 1. Identify the single newest uploaded video (by publishedAt descending)
-  const sortedByDate = [...videos].sort((a, b) => {
-    const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
-    const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
-    return tb - ta;
+  // 1. Identify the single newest uploaded video:
+  // YouTube channel /shorts & /videos tabs are natively ordered newest-first (uploadIndex: 0).
+  // Use publishDate when ALL candidates have valid timestamps; otherwise trust YouTube's native
+  // newest-first tab order so missing publishDate on datacenter IPs (e.g. Vercel) can never
+  // demote a brand-new upload behind an older video.
+  const firstByChannelOrder =
+    [...videos].sort((a, b) => (a.uploadIndex ?? 9999) - (b.uploadIndex ?? 9999))[0] || videos[0];
+
+  const datedVideos = videos.filter((v) => {
+    const ts = v.publishedAt ? new Date(v.publishedAt).getTime() : NaN;
+    return Number.isFinite(ts) && ts > 0;
   });
-  const latestVideo = sortedByDate[0];
+
+  let latestVideo = firstByChannelOrder;
+  if (datedVideos.length === videos.length) {
+    // Every video has an exact publishDate -> sort strictly by newest timestamp
+    latestVideo = [...datedVideos].sort(
+      (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+    )[0];
+  } else if (datedVideos.length > 0 && firstByChannelOrder?.publishedAt) {
+    // Compare firstByChannelOrder against any other dated video (e.g. regular video vs Short)
+    const newestDated = [...datedVideos].sort(
+      (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+    )[0];
+    if (
+      new Date(newestDated.publishedAt).getTime() >
+      new Date(firstByChannelOrder.publishedAt).getTime()
+    ) {
+      latestVideo = newestDated;
+    }
+  }
 
   // 2. Rank all videos by viewCount descending and take Top 10
   const sortedByViews = [...videos].sort((a, b) => {
@@ -312,7 +336,8 @@ function selectFeaturedVideos(videos = [], topLimit = TOP_VIDEOS_LIMIT) {
     if (vb !== va) return vb - va;
     const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
     const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
-    return tb - ta;
+    if (tb !== ta) return tb - ta;
+    return (a.uploadIndex ?? 9999) - (b.uploadIndex ?? 9999);
   });
 
   const top10 = sortedByViews.slice(0, topLimit).map((v, idx) => ({
@@ -325,12 +350,10 @@ function selectFeaturedVideos(videos = [], topLimit = TOP_VIDEOS_LIMIT) {
 
   const latestInTop10Idx = top10.findIndex((v) => v.id === latestVideo.id);
   if (latestInTop10Idx !== -1) {
-    // Latest video is already in Top 10: place it first (keeping its topRank badge) without duplicates
     const [latestItem] = top10.splice(latestInTop10Idx, 1);
     return [latestItem, ...top10];
   }
 
-  // Latest video is outside Top 10: return 1 Latest + Top 10 Most Viewed (11 unique videos)
   return [
     {
       ...latestVideo,
@@ -619,13 +642,21 @@ async function fetchVideoWatchDetails(stub, attempt = 0) {
     const title = vd.title || mf.title?.simpleText || stub.title || '';
     let description = vd.shortDescription || mf.description?.simpleText || '';
     if (!description) {
-      const descRegexMatch = html.match(/"shortDescription":"((?:\\.|[^"\\])*)"/);
+      const descRegexMatch =
+        html.match(/"shortDescription":"((?:\\.|[^"\\])*)"/) ||
+        html.match(/"attributedDescription":\{"content":"((?:\\.|[^"\\])*)"/);
       if (descRegexMatch) {
         try {
           description = JSON.parse(`"${descRegexMatch[1]}"`);
         } catch {
           description = '';
         }
+      }
+    }
+    if (!description) {
+      const metaDescMatch = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i);
+      if (metaDescMatch?.[1]) {
+        description = decodeHtmlEntities(metaDescMatch[1]);
       }
     }
 
@@ -652,7 +683,14 @@ async function fetchVideoWatchDetails(stub, attempt = 0) {
       parseExactInteger(mf.likeCount) ??
       parseExactInteger(html.match(/"likeCount"\s*:\s*(\d+)/)?.[1]) ??
       null;
-    const publishedAt = mf.publishDate || mf.uploadDate || '';
+    const publishedAt =
+      mf.publishDate ||
+      mf.uploadDate ||
+      html.match(/<meta\s+itemprop="datePublished"\s+content="([^"]+)"/i)?.[1] ||
+      html.match(/<meta\s+itemprop="uploadDate"\s+content="([^"]+)"/i)?.[1] ||
+      html.match(/"publishDate"\s*:\s*"([^"]+)"/)?.[1] ||
+      html.match(/"uploadDate"\s*:\s*"([^"]+)"/)?.[1] ||
+      '';
     const isShort =
       stub.isShort ||
       (typeof lengthSeconds === 'number' && lengthSeconds > 0 && lengthSeconds <= 180) ||
@@ -660,6 +698,7 @@ async function fetchVideoWatchDetails(stub, attempt = 0) {
 
     return {
       id: stub.id,
+      uploadIndex: stub.uploadIndex,
       title,
       description,
       publishedAt,
@@ -684,6 +723,7 @@ async function fetchVideoWatchDetails(stub, attempt = 0) {
     }
     return {
       id: stub.id,
+      uploadIndex: stub.uploadIndex,
       title: stub.title || '',
       description: '',
       publishedAt: '',
@@ -781,7 +821,9 @@ async function fetchViaYouTubeChannelPages({ handle, channelId }) {
     }
   }
 
-  const stubList = Array.from(mergedStubs.values()).slice(0, 50);
+  const stubList = Array.from(mergedStubs.values())
+    .slice(0, 50)
+    .map((stub, idx) => ({ ...stub, uploadIndex: idx }));
   const enrichedVideos = await runWithConcurrency(stubList, 4, (stub) =>
     fetchVideoWatchDetails(stub, 0)
   );
