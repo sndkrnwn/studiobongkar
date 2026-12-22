@@ -104,12 +104,12 @@ export const TRANSLATIONS = {
       viewsStat: 'Tayangan',
       likesStat: 'Suka',
       durationStat: 'Durasi',
-      articleHeading: 'Artikel Pendalaman Sains & Teknologi',
-      articleBadge: 'Referensi Wikipedia',
+      articleHeading: 'Artikel Bedah Sains & Literatur Ilmiah',
+      articleBadge: 'Referensi Jurnal Ilmiah (DOI)',
       articleReadingTime: '{min} menit baca',
-      articleLoading: 'Menyusun artikel referensi sains dari Wikipedia...',
-      articleReadFull: 'Baca Selengkapnya di Wikipedia',
-      articleLicense: 'Disarikan secara real-time dari Wikipedia (CC BY-SA 4.0)'
+      articleLoading: 'Menyusun artikel bedah sains & referensi jurnal ilmiah...',
+      articleReadFull: 'Buka Jurnal (DOI)',
+      articleLicense: 'Referensi jurnal peer-reviewed ditarik secara real-time melalui OpenAlex & Crossref DOI.'
     },
     request: {
       heading: 'Penasaran Cara Kerja Benda Lain?',
@@ -252,12 +252,12 @@ export const TRANSLATIONS = {
       viewsStat: 'Views',
       likesStat: 'Likes',
       durationStat: 'Duration',
-      articleHeading: 'In-Depth Science & Engineering Article',
-      articleBadge: 'Wikipedia Reference',
+      articleHeading: 'Science Breakdown & Peer-Reviewed Context',
+      articleBadge: 'Peer-Reviewed Journal (DOI)',
       articleReadingTime: '{min} min read',
-      articleLoading: 'Fetching real-time science article from Wikipedia...',
-      articleReadFull: 'Read Full Article on Wikipedia',
-      articleLicense: 'Sourced in real time from Wikipedia (CC BY-SA 4.0)'
+      articleLoading: 'Building science article & fetching peer-reviewed references...',
+      articleReadFull: 'Open Journal (DOI)',
+      articleLicense: 'Peer-reviewed scientific references sourced in real time via OpenAlex & Crossref DOI.'
     },
     request: {
       heading: 'Curious How Something Else Works?',

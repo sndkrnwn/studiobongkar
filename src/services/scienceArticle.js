@@ -1,4 +1,4 @@
-const ARTICLE_SESSION_PREFIX = 'sb_wiki_article_v1_';
+const ARTICLE_SESSION_PREFIX = 'sb_science_article_v2_';
 
 function getArticleCacheKey(videoId, lang) {
   return `${ARTICLE_SESSION_PREFIX}${lang}_${videoId}`;
@@ -24,7 +24,7 @@ function saveCachedArticle(videoId, lang, payload) {
   }
 }
 
-export async function fetchWikiArticleForEpisode(episode, lang = 'id', signal) {
+export async function fetchScienceArticleForEpisode(episode, lang = 'id', signal) {
   if (!episode || !episode.title) return null;
   const targetLang = lang === 'en' ? 'en' : 'id';
 
@@ -35,7 +35,7 @@ export async function fetchWikiArticleForEpisode(episode, lang = 'id', signal) {
     videoId: episode.id || '',
     title: episode.title || '',
     originalTitle: episode.originalTitle || '',
-    description: (episode.description || episode.summary || '').slice(0, 350),
+    description: (episode.description || episode.summary || '').slice(0, 900),
     lang: targetLang
   });
 

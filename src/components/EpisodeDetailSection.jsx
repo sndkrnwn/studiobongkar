@@ -8,6 +8,7 @@ import {
   ThumbsUp,
   BookMarked,
   BookOpen,
+  GraduationCap,
   ExternalLink,
   Share2,
   Check,
@@ -16,7 +17,10 @@ import {
   Languages
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { fetchWikiArticleForEpisode, loadCachedArticle } from '../services/wikiArticle';
+import {
+  fetchScienceArticleForEpisode,
+  loadCachedArticle
+} from '../services/scienceArticle';
 
 function ArticleSkeleton({ loadingText }) {
   return (
@@ -43,7 +47,7 @@ export default function EpisodeDetailSection({ episode, onArticleLoaded }) {
   const [copied, setCopied] = useState(false);
   const [showOriginalText, setShowOriginalText] = useState(false);
 
-  const [wikiPayload, setWikiPayload] = useState(() =>
+  const [articlePayload, setArticlePayload] = useState(() =>
     episode ? loadCachedArticle(episode.id, lang) : null
   );
   const [articleLoading, setArticleLoading] = useState(false);
@@ -57,26 +61,26 @@ export default function EpisodeDetailSection({ episode, onArticleLoaded }) {
 
     const cached = loadCachedArticle(episode.id, lang);
     if (cached) {
-      setWikiPayload(cached);
+      setArticlePayload(cached);
       setArticleLoading(false);
       onArticleLoaded?.(cached.article || null);
       return;
     }
 
     const controller = new AbortController();
-    setWikiPayload(null);
+    setArticlePayload(null);
     setArticleLoading(true);
     onArticleLoaded?.(null);
 
-    fetchWikiArticleForEpisode(episode, lang, controller.signal)
+    fetchScienceArticleForEpisode(episode, lang, controller.signal)
       .then((data) => {
         if (controller.signal.aborted) return;
-        setWikiPayload(data);
+        setArticlePayload(data);
         onArticleLoaded?.(data?.found ? data.article : null);
       })
       .catch(() => {
         if (controller.signal.aborted) return;
-        setWikiPayload(null);
+        setArticlePayload(null);
         onArticleLoaded?.(null);
       })
       .finally(() => {
@@ -88,22 +92,19 @@ export default function EpisodeDetailSection({ episode, onArticleLoaded }) {
     return () => controller.abort();
   }, [episode?.id, episode?.title, lang]);
 
-  const wikiArticle = wikiPayload?.found ? wikiPayload.article : null;
+  const scienceArticle = articlePayload?.found ? articlePayload.article : null;
 
   const mergedSources = useMemo(() => {
     const base = Array.isArray(episode?.sources) ? [...episode.sources] : [];
-    if (wikiArticle?.source) {
-      base.push(wikiArticle.source);
-    }
-    if (Array.isArray(wikiArticle?.relatedReferences)) {
-      wikiArticle.relatedReferences.forEach((ref) => {
-        if (!base.some((item) => item.url === ref.url)) {
+    if (Array.isArray(scienceArticle?.references)) {
+      scienceArticle.references.forEach((ref) => {
+        if (ref?.url && !base.some((item) => item.url === ref.url)) {
           base.push(ref);
         }
       });
     }
     return base;
-  }, [episode?.sources, wikiArticle]);
+  }, [episode?.sources, scienceArticle]);
 
   if (!episode) return null;
 
@@ -128,6 +129,11 @@ export default function EpisodeDetailSection({ episode, onArticleLoaded }) {
     showOriginalText && originalParagraphs.length > 0 ? originalParagraphs : episode.paragraphs;
   const displaySummary =
     showOriginalText && originalParagraphs[0] ? originalParagraphs[0] : episode.summary;
+
+  const showFallbackDescriptionCards =
+    (showOriginalText || !scienceArticle || scienceArticle.sections.length === 0) &&
+    displayParagraphs &&
+    displayParagraphs.length > 1;
 
   const handleShare = async () => {
     const shareUrl = new URL(window.location.href);
@@ -295,7 +301,7 @@ export default function EpisodeDetailSection({ episode, onArticleLoaded }) {
           )}
         </div>
 
-        {/* Right Column: Live Description Breakdown + Wikipedia Science Article + Sources */}
+        {/* Right Column: Live Description Breakdown + Peer-Reviewed Science Article + Sources */}
         <div className="lg:col-span-8 space-y-6">
           <div>
             {isTranslated ? (
@@ -362,79 +368,65 @@ export default function EpisodeDetailSection({ episode, onArticleLoaded }) {
             </div>
           )}
 
-          {/* Real-Time Wikipedia Science Article */}
+          {/* Real-Time Video-Grounded Science Article (OpenAlex & Crossref Peer-Reviewed Journals) */}
           {articleLoading ? (
             <ArticleSkeleton loadingText={t('detail.articleLoading')} />
           ) : (
-            wikiArticle && (
+            scienceArticle &&
+            scienceArticle.sections &&
+            scienceArticle.sections.length > 0 && (
               <section
-                aria-labelledby="wiki-article-heading"
+                aria-labelledby="science-article-heading"
                 className="rounded-2xl border border-emerald-500/25 dark:border-cyan-400/25 bg-gradient-to-br from-emerald-50/70 via-white to-cyan-50/60 dark:from-[#08202a] dark:via-[#071922] dark:to-[#0a2531] p-4 sm:p-6 space-y-4 shadow-sm"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-emerald-500/15 dark:border-cyan-400/15">
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <span className="w-8 h-8 rounded-xl bg-emerald-500/15 dark:bg-cyan-400/15 text-emerald-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
-                      <BookOpen className="w-4 h-4" />
+                      <GraduationCap className="w-4 h-4" />
                     </span>
                     <div className="min-w-0">
                       <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-cyan-300">
                         {t('detail.articleBadge')} •{' '}
-                        {t('detail.articleReadingTime', { min: wikiArticle.readingTimeMinutes })}
+                        {t('detail.articleReadingTime', { min: scienceArticle.readingTimeMinutes })}
                       </div>
                       <h3
-                        id="wiki-article-heading"
+                        id="science-article-heading"
                         className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug"
                       >
-                        {t('detail.articleHeading')}: {wikiArticle.title}
+                        {t('detail.articleHeading')}
                       </h3>
                     </div>
                   </div>
 
-                  <a
-                    href={wikiArticle.source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-cyan-400/25 text-emerald-700 dark:text-cyan-300 hover:border-emerald-500 transition-colors shrink-0"
-                  >
-                    <span>{t('detail.articleReadFull')}</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-
-                {/* Article Lead + Optional Wikipedia Thumbnail */}
-                <div className="flex flex-col sm:flex-row gap-4 items-start">
-                  {wikiArticle.thumbnail && (
-                    <img
-                      src={wikiArticle.thumbnail}
-                      alt={wikiArticle.title}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full sm:w-40 h-44 sm:h-32 object-cover rounded-xl border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-900"
-                    />
+                  {scienceArticle.primaryPaper?.url && (
+                    <a
+                      href={scienceArticle.primaryPaper.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-cyan-400/25 text-emerald-700 dark:text-cyan-300 hover:border-emerald-500 transition-colors shrink-0"
+                    >
+                      <span>{t('detail.articleReadFull')}</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
                   )}
-                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed break-words">
-                    {wikiArticle.lead}
-                  </p>
                 </div>
 
-                {/* Curated Wikipedia Article Sections */}
-                {wikiArticle.sections && wikiArticle.sections.length > 0 && (
-                  <div className="space-y-3 pt-1">
-                    {wikiArticle.sections.map((sec, idx) => (
-                      <div
-                        key={`${sec.heading}-${idx}`}
-                        className="p-3.5 sm:p-4 rounded-xl bg-white/85 dark:bg-[#06161e]/85 border border-slate-200/75 dark:border-slate-800 space-y-1.5"
-                      >
-                        <h4 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-cyan-200">
-                          {idx + 1}. {sec.heading}
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words">
-                          {sec.body}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                {/* Curated On-Topic Sections */}
+                <div className="space-y-3">
+                  {scienceArticle.sections.map((sec, idx) => (
+                    <div
+                      key={`${sec.heading}-${idx}`}
+                      className="p-3.5 sm:p-4 rounded-xl bg-white/85 dark:bg-[#06161e]/85 border border-slate-200/75 dark:border-slate-800 space-y-1.5"
+                    >
+                      <h4 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-cyan-200">
+                        {idx + 1}. {sec.heading}
+                      </h4>
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words">
+                        {sec.body}
+                      </p>
+                    </div>
+                  ))}
+                </div>
 
                 <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-1">
                   {t('detail.articleLicense')}
@@ -443,8 +435,8 @@ export default function EpisodeDetailSection({ episode, onArticleLoaded }) {
             )
           )}
 
-          {/* Full Live Episode Description Paragraphs */}
-          {displayParagraphs && displayParagraphs.length > 1 && (
+          {/* Fallback Full Live Episode Description Paragraphs */}
+          {showFallbackDescriptionCards && (
             <div className="space-y-3">
               <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-2">
                 {t('detail.fullNotesHeading')}
@@ -482,7 +474,7 @@ export default function EpisodeDetailSection({ episode, onArticleLoaded }) {
             </div>
           )}
 
-          {/* Official Sources & Wikipedia References */}
+          {/* Official Sources & Peer-Reviewed DOI References */}
           {mergedSources.length > 0 && (
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-100/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-2 font-extrabold text-xs uppercase tracking-wider text-slate-700 dark:text-cyan-300 mb-3">

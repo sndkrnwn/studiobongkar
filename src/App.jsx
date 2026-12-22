@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   Search,
-  Sparkles,
   RefreshCw,
   Send,
   CheckCircle2,
@@ -12,7 +11,6 @@ import {
   AlertCircle,
   X,
   Copy,
-  Radio,
   Users,
   Eye,
   Film
@@ -421,28 +419,6 @@ export default function App() {
           className="relative overflow-hidden rounded-3xl border border-emerald-500/20 dark:border-cyan-400/20 bg-gradient-to-br from-white via-emerald-50/70 to-cyan-50/80 dark:from-[#081f29] dark:via-[#071922] dark:to-[#0c2936] p-5 sm:p-8 lg:p-12 shadow-sm"
         >
           <div className="max-w-3xl space-y-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-mono font-bold bg-emerald-500/15 dark:bg-cyan-400/15 text-emerald-800 dark:text-cyan-300 border border-emerald-500/30">
-                <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                <span>{t('hero.companionBadge', { handle: channel.handle })}</span>
-              </span>
-
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-mono font-semibold bg-white/90 dark:bg-slate-900/80 text-slate-700 dark:text-emerald-300 border border-slate-200 dark:border-emerald-500/30">
-                <Radio
-                  className={`w-3.5 h-3.5 text-emerald-500 shrink-0 ${
-                    loading || isRefreshing ? 'animate-spin' : 'animate-pulse'
-                  }`}
-                />
-                <span>
-                  {loading || isRefreshing
-                    ? t('hero.liveSyncing')
-                    : lastSyncFormatted
-                      ? t('hero.liveActive', { time: lastSyncFormatted })
-                      : t('hero.statRealtimeValue')}
-                </span>
-              </span>
-            </div>
-
             <h1
               id="hero-heading"
               className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]"

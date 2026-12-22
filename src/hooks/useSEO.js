@@ -198,17 +198,20 @@ export function useSEO({ channel, episodes, selectedEpisode, wikiArticle, lang, 
       graph.push(videoSchema);
 
       if (wikiArticle?.lead) {
+        const citations = Array.isArray(wikiArticle.references)
+          ? wikiArticle.references.map((r) => r.url).filter(Boolean)
+          : undefined;
         graph.push({
           '@type': 'TechArticle',
           '@id': `${origin}/?v=${selectedEpisode.id}#article`,
-          headline: `${selectedEpisode.title} — ${wikiArticle.title}`,
+          headline: `${selectedEpisode.title}`,
           description: wikiArticle.lead.slice(0, 200),
           inLanguage: lang === 'en' ? 'en-US' : 'id-ID',
-          image: wikiArticle.thumbnail || selectedEpisode.thumbnail,
+          image: selectedEpisode.thumbnail,
           datePublished: selectedEpisode.publishedAt || undefined,
           author: { '@id': `${origin}/#organization` },
           publisher: { '@id': `${origin}/#organization` },
-          citation: wikiArticle.source?.url ? [wikiArticle.source.url] : undefined
+          citation: citations && citations.length > 0 ? citations : undefined
         });
       }
     }

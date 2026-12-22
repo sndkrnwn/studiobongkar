@@ -1,8 +1,8 @@
-import { getRealtimeWikiArticle } from '../server/wikiArticleHandler.js';
+import { getRealtimeScienceArticle } from '../server/scienceArticleHandler.js';
 
 /**
  * Serverless API endpoint (Vercel / Node compatible) at /api/article.
- * Generates a real-time Wikipedia-backed science article whenever any video detail is opened.
+ * Generates a real-time, video-grounded science article backed by OpenAlex & Crossref peer-reviewed journals.
  */
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    const payload = await getRealtimeWikiArticle({
+    const payload = await getRealtimeScienceArticle({
       videoId,
       title,
       originalTitle,
@@ -31,8 +31,8 @@ export default async function handler(req, res) {
     res.status(200).json(payload);
   } catch (error) {
     res.status(502).json({
-      error: 'WIKI_ARTICLE_FETCH_FAILED',
-      message: error?.message || 'Unable to generate Wikipedia reference article.'
+      error: 'SCIENCE_ARTICLE_FETCH_FAILED',
+      message: error?.message || 'Unable to generate science reference article.'
     });
   }
 }

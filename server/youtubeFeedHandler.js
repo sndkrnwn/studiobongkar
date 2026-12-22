@@ -617,7 +617,17 @@ async function fetchVideoWatchDetails(stub, attempt = 0) {
     const lengthSeconds = parseExactInteger(vd.lengthSeconds) ?? parseExactInteger(mf.lengthSeconds);
     const duration = formatSecondsDuration(lengthSeconds) || stub.duration || null;
     const title = vd.title || mf.title?.simpleText || stub.title || '';
-    const description = vd.shortDescription || mf.description?.simpleText || '';
+    let description = vd.shortDescription || mf.description?.simpleText || '';
+    if (!description) {
+      const descRegexMatch = html.match(/"shortDescription":"((?:\\.|[^"\\])*)"/);
+      if (descRegexMatch) {
+        try {
+          description = JSON.parse(`"${descRegexMatch[1]}"`);
+        } catch {
+          description = '';
+        }
+      }
+    }
 
     // Exact integer view count priority: videoDetails -> microformat -> ytInitialData originalViewCount -> meta interactionCount
     const origViewMatch = html.match(/"originalViewCount"\s*:\s*"(\d+)"/);

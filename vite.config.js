@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { getRealtimeYouTubePayload } from './server/youtubeFeedHandler.js';
-import { getRealtimeWikiArticle } from './server/wikiArticleHandler.js';
+import { getRealtimeScienceArticle } from './server/scienceArticleHandler.js';
 
 function createYouTubeApiMiddleware(env) {
   return async (req, res, next) => {
@@ -56,7 +56,7 @@ function createArticleApiMiddleware() {
       const description = url.searchParams.get('description') || '';
       const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'id';
 
-      const payload = await getRealtimeWikiArticle({
+      const payload = await getRealtimeScienceArticle({
         videoId,
         title,
         originalTitle,
@@ -70,8 +70,8 @@ function createArticleApiMiddleware() {
       res.statusCode = 502;
       res.end(
         JSON.stringify({
-          error: 'WIKI_ARTICLE_FETCH_FAILED',
-          message: error?.message || 'Unable to generate Wikipedia reference article.'
+          error: 'SCIENCE_ARTICLE_FETCH_FAILED',
+          message: error?.message || 'Unable to generate science reference article.'
         })
       );
     }
