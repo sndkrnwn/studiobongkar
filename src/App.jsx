@@ -114,6 +114,7 @@ export default function App() {
   const syncSeqRef = useRef(0);
 
   const [selectedId, setSelectedId] = useState(initialParams.videoId);
+  const [selectedWikiArticle, setSelectedWikiArticle] = useState(null);
   const [searchQuery, setSearchQuery] = useState(initialParams.query);
   const [activeCategory, setActiveCategory] = useState('all');
 
@@ -264,7 +265,14 @@ export default function App() {
   }, [episodes, selectedId]);
 
   // Dynamic SEO (title, description, Open Graph, Twitter, canonical, hreflang, JSON-LD)
-  useSEO({ channel, episodes, selectedEpisode, lang, t });
+  useSEO({
+    channel,
+    episodes,
+    selectedEpisode,
+    wikiArticle: selectedWikiArticle,
+    lang,
+    t
+  });
 
   const lastSyncFormatted = useMemo(
     () => formatRelativeSyncTime(livePayload?.fetchedAt, lang),
@@ -668,7 +676,12 @@ export default function App() {
         </section>
 
         {/* Selected Episode Full Detail Breakdown */}
-        {selectedEpisode && <EpisodeDetailSection episode={selectedEpisode} />}
+        {selectedEpisode && (
+          <EpisodeDetailSection
+            episode={selectedEpisode}
+            onArticleLoaded={setSelectedWikiArticle}
+          />
+        )}
 
         {/* Suggest Next Episode Form */}
         <section

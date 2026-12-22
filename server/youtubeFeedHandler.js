@@ -294,17 +294,51 @@ async function runWithConcurrency(items, limit, worker) {
   return results;
 }
 
-function selectTopViewedVideos(videos = [], limit = TOP_VIDEOS_LIMIT) {
-  return [...videos]
-    .sort((a, b) => {
-      const va = typeof a.viewCount === 'number' ? a.viewCount : -1;
-      const vb = typeof b.viewCount === 'number' ? b.viewCount : -1;
-      if (vb !== va) return vb - va;
-      const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
-      const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
-      return tb - ta;
-    })
-    .slice(0, limit);
+function selectFeaturedVideos(videos = [], topLimit = TOP_VIDEOS_LIMIT) {
+  if (!Array.isArray(videos) || videos.length === 0) return [];
+
+  // 1. Identify the single newest uploaded video (by publishedAt descending)
+  const sortedByDate = [...videos].sort((a, b) => {
+    const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+    const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+    return tb - ta;
+  });
+  const latestVideo = sortedByDate[0];
+
+  // 2. Rank all videos by viewCount descending and take Top 10
+  const sortedByViews = [...videos].sort((a, b) => {
+    const va = typeof a.viewCount === 'number' ? a.viewCount : -1;
+    const vb = typeof b.viewCount === 'number' ? b.viewCount : -1;
+    if (vb !== va) return vb - va;
+    const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+    const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+    return tb - ta;
+  });
+
+  const top10 = sortedByViews.slice(0, topLimit).map((v, idx) => ({
+    ...v,
+    topRank: idx + 1,
+    isLatest: latestVideo ? v.id === latestVideo.id : false
+  }));
+
+  if (!latestVideo) return top10;
+
+  const latestInTop10Idx = top10.findIndex((v) => v.id === latestVideo.id);
+  if (latestInTop10Idx !== -1) {
+    // Latest video is already in Top 10: place it first (keeping its topRank badge) without duplicates
+    const [latestItem] = top10.splice(latestInTop10Idx, 1);
+    return [latestItem, ...top10];
+  }
+
+  // Latest video is outside Top 10: return 1 Latest + Top 10 Most Viewed (11 unique videos)
+  return [
+    {
+      ...latestVideo,
+      isLatest: true,
+      topRank: null
+    },
+    ...top10
+  ];
 }
 
 /**
@@ -761,11 +795,11 @@ async function fetchViaYouTubeChannelPages({ handle, channelId }) {
     channel.videoCount = enrichedVideos.length;
   }
 
-  const topVideos = selectTopViewedVideos(enrichedVideos, TOP_VIDEOS_LIMIT);
+  const featuredVideos = selectFeaturedVideos(enrichedVideos, TOP_VIDEOS_LIMIT);
 
   return {
     channel,
-    videos: topVideos,
+    videos: featuredVideos,
     source: 'youtube-live-channel',
     fetchedAt: new Date().toISOString()
   };
@@ -904,7 +938,7 @@ async function fetchViaYouTubeDataApi({ handle, channelId, apiKey }) {
 
   return {
     channel,
-    videos: selectTopViewedVideos(videos, TOP_VIDEOS_LIMIT),
+    videos: selectFeaturedVideos(videos, TOP_VIDEOS_LIMIT),
     source: 'youtube-api-v3',
     fetchedAt: new Date().toISOString()
   };
@@ -925,7 +959,7 @@ async function fetchViaAtomFeedFallback({ handle, channelId }) {
   const xmlText = await feedRes.text();
   const parsed = parseAtomXmlFeed(xmlText, normalizedHandle);
 
-  const topAtomVideos = selectTopViewedVideos(parsed.videos, TOP_VIDEOS_LIMIT);
+  const featuredAtomVideos = selectFeaturedVideos(parsed.videos, TOP_VIDEOS_LIMIT);
   const sumAtomViews = parsed.videos.reduce(
     (sum, v) => sum + (typeof v.viewCount === 'number' && v.viewCount > 0 ? v.viewCount : 0),
     0
@@ -945,7 +979,7 @@ async function fetchViaAtomFeedFallback({ handle, channelId }) {
       videoCountText: null,
       viewCount: sumAtomViews > 0 ? sumAtomViews : null
     },
-    videos: topAtomVideos,
+    videos: featuredAtomVideos,
     source: 'youtube-atom-live',
     fetchedAt: new Date().toISOString()
   };

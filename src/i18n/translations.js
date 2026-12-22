@@ -39,8 +39,8 @@ export const TRANSLATIONS = {
       headlineHighlight: 'Benda Sehari-hari',
       subtitle:
         'Setiap video YouTube terbaru dari {brand} hadir otomatis secara real-time—dilengkapi bedah mekanisme sains, alur segmen, dan tautan referensi resmi.',
-      ctaExplore: 'Lihat Top {count} Video',
-      ctaExploreLoading: 'Lihat Top 10 Video',
+      ctaExplore: 'Lihat Terbaru & Top 10',
+      ctaExploreLoading: 'Lihat Terbaru & Top 10',
       ctaSubscribe: 'Subscribe YouTube',
       ctaRefresh: 'Perbarui Data',
       ctaRefreshing: 'Memperbarui...',
@@ -60,9 +60,10 @@ export const TRANSLATIONS = {
       science: 'Sains'
     },
     catalog: {
-      heading: 'Top 10 Video Views Teratas',
+      heading: 'Video Terbaru & Top 10 Views Teratas',
       subheading:
-        'Menampilkan 10 video dengan tayangan tertinggi secara real-time dari channel {handle}. Pilih episode untuk membaca bedah mekanisme lengkapnya.',
+        'Menampilkan 1 video terakhir yang baru di-upload dan 10 video dengan tayangan tertinggi secara real-time dari channel {handle}. Pilih episode untuk membaca artikel bedah lengkapnya.',
+      latestBadge: 'TERBARU',
       searchPlaceholder: 'Cari judul, topik, atau tagar...',
       clearSearch: 'Hapus pencarian',
       showingCount: 'Menampilkan {count} episode',
@@ -102,7 +103,13 @@ export const TRANSLATIONS = {
       originalLanguageNote: '',
       viewsStat: 'Tayangan',
       likesStat: 'Suka',
-      durationStat: 'Durasi'
+      durationStat: 'Durasi',
+      articleHeading: 'Artikel Pendalaman Sains & Teknologi',
+      articleBadge: 'Referensi Wikipedia',
+      articleReadingTime: '{min} menit baca',
+      articleLoading: 'Menyusun artikel referensi sains dari Wikipedia...',
+      articleReadFull: 'Baca Selengkapnya di Wikipedia',
+      articleLicense: 'Disarikan secara real-time dari Wikipedia (CC BY-SA 4.0)'
     },
     request: {
       heading: 'Penasaran Cara Kerja Benda Lain?',
@@ -179,8 +186,8 @@ export const TRANSLATIONS = {
       headlineHighlight: 'Everyday Objects',
       subtitle:
         'Every new YouTube upload from {brand} appears here in real time—complete with structured science breakdowns, segment timelines, and official references.',
-      ctaExplore: 'Explore Top {count} Videos',
-      ctaExploreLoading: 'Explore Top 10 Videos',
+      ctaExplore: 'Explore Latest & Top 10',
+      ctaExploreLoading: 'Explore Latest & Top 10',
       ctaSubscribe: 'Subscribe on YouTube',
       ctaRefresh: 'Refresh Live Feed',
       ctaRefreshing: 'Refreshing...',
@@ -200,9 +207,10 @@ export const TRANSLATIONS = {
       science: 'Science'
     },
     catalog: {
-      heading: 'Top 10 Most Viewed Videos',
+      heading: 'Latest Upload & Top 10 Most Viewed',
       subheading:
-        'Showing the top 10 highest-viewed videos in real time from {handle}. Select an episode below to read its full science breakdown.',
+        'Showing the latest uploaded video alongside the top 10 highest-viewed videos in real time from {handle}. Select an episode to read its full science article.',
+      latestBadge: 'LATEST',
       searchPlaceholder: 'Search titles, topics, or hashtags...',
       clearSearch: 'Clear search',
       showingCount: 'Showing {count} episodes',
@@ -243,7 +251,13 @@ export const TRANSLATIONS = {
         'Video title and description below are streamed live in their original YouTube creator language.',
       viewsStat: 'Views',
       likesStat: 'Likes',
-      durationStat: 'Duration'
+      durationStat: 'Duration',
+      articleHeading: 'In-Depth Science & Engineering Article',
+      articleBadge: 'Wikipedia Reference',
+      articleReadingTime: '{min} min read',
+      articleLoading: 'Fetching real-time science article from Wikipedia...',
+      articleReadFull: 'Read Full Article on Wikipedia',
+      articleLicense: 'Sourced in real time from Wikipedia (CC BY-SA 4.0)'
     },
     request: {
       heading: 'Curious How Something Else Works?',

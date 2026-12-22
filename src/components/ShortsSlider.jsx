@@ -129,8 +129,14 @@ export default function ShortsSlider({ episodes, selectedId, onSelectEpisode }) 
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
 
-                <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded-lg text-[11px] font-mono font-bold bg-slate-950/80 text-white backdrop-blur-md border border-white/15">
+                <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 max-w-[78%]">
+                  <span
+                    className={`px-2 py-0.5 rounded-lg text-[11px] font-mono font-bold backdrop-blur-md border ${
+                      ep.isLatest
+                        ? 'bg-gradient-to-r from-amber-500 to-emerald-500 text-white border-white/25 shadow-sm'
+                        : 'bg-slate-950/80 text-white border-white/15'
+                    }`}
+                  >
                     {ep.epNumber}
                   </span>
                   <span

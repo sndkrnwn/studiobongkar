@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'sb-pwa-v4';
+const CACHE_VERSION = 'sb-pwa-v5';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -44,8 +44,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // 1. Live YouTube API: Network-first with offline cache fallback
-  if (url.origin === self.location.origin && url.pathname.startsWith('/api/youtube')) {
+  // 1. Live YouTube & Wikipedia Article APIs: Network-first with offline cache fallback
+  if (
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith('/api/youtube') || url.pathname.startsWith('/api/article'))
+  ) {
     event.respondWith(
       fetch(request)
         .then((response) => {

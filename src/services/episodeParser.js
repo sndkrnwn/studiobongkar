@@ -223,19 +223,45 @@ export function buildEpisodesFromLivePayload(payload, lang = 'id', t) {
   if (!payload || !Array.isArray(payload.videos)) return [];
 
   const channel = payload.channel || {};
-  const topVideos = [...payload.videos]
-    .sort((a, b) => {
-      const va = typeof a.viewCount === 'number' ? a.viewCount : -1;
-      const vb = typeof b.viewCount === 'number' ? b.viewCount : -1;
-      if (vb !== va) return vb - va;
+  const hasServerRanking = payload.videos.some(
+    (v) => v.isLatest === true || typeof v.topRank === 'number'
+  );
+
+  let orderedVideos = payload.videos;
+  if (!hasServerRanking) {
+    // Defensive fallback when loaded from direct static client feed
+    const byDate = [...payload.videos].sort((a, b) => {
       const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
       const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
       return tb - ta;
-    })
-    .slice(0, 10);
+    });
+    const latest = byDate[0];
+    const byViews = [...payload.videos]
+      .sort((a, b) => (b.viewCount ?? -1) - (a.viewCount ?? -1))
+      .slice(0, 10)
+      .map((v, i) => ({ ...v, topRank: i + 1, isLatest: latest ? v.id === latest.id : false }));
 
-  return topVideos.map((video, idx) => {
-    const epNumber = `TOP #${idx + 1}`;
+    if (latest) {
+      const idxInTop = byViews.findIndex((v) => v.id === latest.id);
+      if (idxInTop !== -1) {
+        const [item] = byViews.splice(idxInTop, 1);
+        orderedVideos = [item, ...byViews];
+      } else {
+        orderedVideos = [{ ...latest, isLatest: true, topRank: null }, ...byViews];
+      }
+    } else {
+      orderedVideos = byViews;
+    }
+  }
+
+  return orderedVideos.map((video, idx) => {
+    const latestLabel = t ? t('catalog.latestBadge') : lang === 'en' ? 'LATEST' : 'TERBARU';
+    const epNumber =
+      video.isLatest && video.topRank
+        ? `${latestLabel} • TOP #${video.topRank}`
+        : video.isLatest
+          ? latestLabel
+          : `TOP #${video.topRank || idx + 1}`;
     const fullText = `${video.title || ''} ${video.originalTitle || ''} ${video.description || ''} ${
       video.originalDescription || ''
     } ${(video.tags || []).join(' ')}`;

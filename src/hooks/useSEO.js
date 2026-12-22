@@ -35,7 +35,7 @@ function toIsoDuration(seconds) {
   return `PT${h ? `${h}H` : ''}${m ? `${m}M` : ''}${s || (!h && !m) ? `${s}S` : ''}`;
 }
 
-export function useSEO({ channel, episodes, selectedEpisode, lang, t }) {
+export function useSEO({ channel, episodes, selectedEpisode, wikiArticle, lang, t }) {
   useEffect(() => {
     const cfg = getChannelConfig();
     const origin = cfg.siteUrl || window.location.origin;
@@ -196,6 +196,21 @@ export function useSEO({ channel, episodes, selectedEpisode, lang, t }) {
       }
 
       graph.push(videoSchema);
+
+      if (wikiArticle?.lead) {
+        graph.push({
+          '@type': 'TechArticle',
+          '@id': `${origin}/?v=${selectedEpisode.id}#article`,
+          headline: `${selectedEpisode.title} — ${wikiArticle.title}`,
+          description: wikiArticle.lead.slice(0, 200),
+          inLanguage: lang === 'en' ? 'en-US' : 'id-ID',
+          image: wikiArticle.thumbnail || selectedEpisode.thumbnail,
+          datePublished: selectedEpisode.publishedAt || undefined,
+          author: { '@id': `${origin}/#organization` },
+          publisher: { '@id': `${origin}/#organization` },
+          citation: wikiArticle.source?.url ? [wikiArticle.source.url] : undefined
+        });
+      }
     }
 
     const ldScriptId = 'sb-dynamic-jsonld';
@@ -210,5 +225,5 @@ export function useSEO({ channel, episodes, selectedEpisode, lang, t }) {
       '@context': 'https://schema.org',
       '@graph': graph
     });
-  }, [channel, episodes, selectedEpisode, lang, t]);
+  }, [channel, episodes, selectedEpisode, wikiArticle, lang, t]);
 }

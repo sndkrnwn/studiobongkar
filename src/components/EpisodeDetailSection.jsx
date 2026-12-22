@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Youtube,
   AlertTriangle,
@@ -7,6 +7,7 @@ import {
   Eye,
   ThumbsUp,
   BookMarked,
+  BookOpen,
   ExternalLink,
   Share2,
   Check,
@@ -15,26 +16,112 @@ import {
   Languages
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { fetchWikiArticleForEpisode, loadCachedArticle } from '../services/wikiArticle';
 
-export default function EpisodeDetailSection({ episode }) {
+function ArticleSkeleton({ loadingText }) {
+  return (
+    <div
+      aria-busy="true"
+      className="p-4 sm:p-6 rounded-2xl border border-emerald-500/20 dark:border-cyan-400/20 bg-emerald-50/40 dark:bg-[#061821] space-y-3 animate-pulse"
+    >
+      <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-cyan-300">
+        <BookOpen className="w-4 h-4 shrink-0" />
+        <span>{loadingText}</span>
+      </div>
+      <div className="h-5 w-2/3 rounded bg-slate-200 dark:bg-slate-800" />
+      <div className="space-y-2">
+        <div className="h-3.5 w-full rounded bg-slate-200 dark:bg-slate-800" />
+        <div className="h-3.5 w-11/12 rounded bg-slate-200 dark:bg-slate-800" />
+        <div className="h-3.5 w-4/5 rounded bg-slate-200 dark:bg-slate-800" />
+      </div>
+    </div>
+  );
+}
+
+export default function EpisodeDetailSection({ episode, onArticleLoaded }) {
   const { lang, t } = useLanguage();
   const [copied, setCopied] = useState(false);
   const [showOriginalText, setShowOriginalText] = useState(false);
 
+  const [wikiPayload, setWikiPayload] = useState(() =>
+    episode ? loadCachedArticle(episode.id, lang) : null
+  );
+  const [articleLoading, setArticleLoading] = useState(false);
+
   useEffect(() => {
     setShowOriginalText(false);
   }, [episode?.id, lang]);
+
+  useEffect(() => {
+    if (!episode?.id) return;
+
+    const cached = loadCachedArticle(episode.id, lang);
+    if (cached) {
+      setWikiPayload(cached);
+      setArticleLoading(false);
+      onArticleLoaded?.(cached.article || null);
+      return;
+    }
+
+    const controller = new AbortController();
+    setWikiPayload(null);
+    setArticleLoading(true);
+    onArticleLoaded?.(null);
+
+    fetchWikiArticleForEpisode(episode, lang, controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setWikiPayload(data);
+        onArticleLoaded?.(data?.found ? data.article : null);
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setWikiPayload(null);
+        onArticleLoaded?.(null);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setArticleLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [episode?.id, episode?.title, lang]);
+
+  const wikiArticle = wikiPayload?.found ? wikiPayload.article : null;
+
+  const mergedSources = useMemo(() => {
+    const base = Array.isArray(episode?.sources) ? [...episode.sources] : [];
+    if (wikiArticle?.source) {
+      base.push(wikiArticle.source);
+    }
+    if (Array.isArray(wikiArticle?.relatedReferences)) {
+      wikiArticle.relatedReferences.forEach((ref) => {
+        if (!base.some((item) => item.url === ref.url)) {
+          base.push(ref);
+        }
+      });
+    }
+    return base;
+  }, [episode?.sources, wikiArticle]);
 
   if (!episode) return null;
 
   const categoryLabel = t(`categories.${episode.categoryKey}`);
   const originalLanguageNote = t('detail.originalLanguageNote');
   const isTranslated = Boolean(episode.translated && episode.originalTitle);
-  const displayTitle = showOriginalText && episode.originalTitle ? episode.originalTitle : episode.title;
+  const displayTitle =
+    showOriginalText && episode.originalTitle ? episode.originalTitle : episode.title;
   const originalParagraphs = episode.originalDescription
     ? episode.originalDescription
         .split(/\n{2,}/)
-        .map((p) => p.replace(/(https?:\/\/[^\s]+)/gi, '').replace(/#[\p{L}\p{N}_]+/gu, '').replace(/\s+/g, ' ').trim())
+        .map((p) =>
+          p
+            .replace(/(https?:\/\/[^\s]+)/gi, '')
+            .replace(/#[\p{L}\p{N}_]+/gu, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+        )
         .filter((p) => p.length > 20)
     : [];
   const displayParagraphs =
@@ -45,7 +132,11 @@ export default function EpisodeDetailSection({ episode }) {
   const handleShare = async () => {
     const shareUrl = new URL(window.location.href);
     shareUrl.searchParams.set('v', episode.id);
-    shareUrl.searchParams.set('lang', lang);
+    if (lang === 'en') {
+      shareUrl.searchParams.set('lang', 'en');
+    } else {
+      shareUrl.searchParams.delete('lang');
+    }
     const urlStr = shareUrl.toString();
 
     try {
@@ -84,7 +175,9 @@ export default function EpisodeDetailSection({ episode }) {
           </span>
           <span className="text-xs sm:text-sm font-semibold text-white/95 leading-snug">
             {t('detail.bannerLabel', { category: categoryLabel })}
-            {episode.formattedDate ? ` • ${t('detail.publishedOn', { date: episode.formattedDate })}` : ''}
+            {episode.formattedDate
+              ? ` • ${t('detail.publishedOn', { date: episode.formattedDate })}`
+              : ''}
           </span>
         </div>
 
@@ -202,7 +295,7 @@ export default function EpisodeDetailSection({ episode }) {
           )}
         </div>
 
-        {/* Right Column: Live Description Breakdown + Highlights + Sources */}
+        {/* Right Column: Live Description Breakdown + Wikipedia Science Article + Sources */}
         <div className="lg:col-span-8 space-y-6">
           <div>
             {isTranslated ? (
@@ -269,6 +362,87 @@ export default function EpisodeDetailSection({ episode }) {
             </div>
           )}
 
+          {/* Real-Time Wikipedia Science Article */}
+          {articleLoading ? (
+            <ArticleSkeleton loadingText={t('detail.articleLoading')} />
+          ) : (
+            wikiArticle && (
+              <section
+                aria-labelledby="wiki-article-heading"
+                className="rounded-2xl border border-emerald-500/25 dark:border-cyan-400/25 bg-gradient-to-br from-emerald-50/70 via-white to-cyan-50/60 dark:from-[#08202a] dark:via-[#071922] dark:to-[#0a2531] p-4 sm:p-6 space-y-4 shadow-sm"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-emerald-500/15 dark:border-cyan-400/15">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-8 h-8 rounded-xl bg-emerald-500/15 dark:bg-cyan-400/15 text-emerald-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
+                      <BookOpen className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-cyan-300">
+                        {t('detail.articleBadge')} •{' '}
+                        {t('detail.articleReadingTime', { min: wikiArticle.readingTimeMinutes })}
+                      </div>
+                      <h3
+                        id="wiki-article-heading"
+                        className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug"
+                      >
+                        {t('detail.articleHeading')}: {wikiArticle.title}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <a
+                    href={wikiArticle.source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-cyan-400/25 text-emerald-700 dark:text-cyan-300 hover:border-emerald-500 transition-colors shrink-0"
+                  >
+                    <span>{t('detail.articleReadFull')}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+
+                {/* Article Lead + Optional Wikipedia Thumbnail */}
+                <div className="flex flex-col sm:flex-row gap-4 items-start">
+                  {wikiArticle.thumbnail && (
+                    <img
+                      src={wikiArticle.thumbnail}
+                      alt={wikiArticle.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full sm:w-40 h-44 sm:h-32 object-cover rounded-xl border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-900"
+                    />
+                  )}
+                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed break-words">
+                    {wikiArticle.lead}
+                  </p>
+                </div>
+
+                {/* Curated Wikipedia Article Sections */}
+                {wikiArticle.sections && wikiArticle.sections.length > 0 && (
+                  <div className="space-y-3 pt-1">
+                    {wikiArticle.sections.map((sec, idx) => (
+                      <div
+                        key={`${sec.heading}-${idx}`}
+                        className="p-3.5 sm:p-4 rounded-xl bg-white/85 dark:bg-[#06161e]/85 border border-slate-200/75 dark:border-slate-800 space-y-1.5"
+                      >
+                        <h4 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-cyan-200">
+                          {idx + 1}. {sec.heading}
+                        </h4>
+                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words">
+                          {sec.body}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-1">
+                  {t('detail.articleLicense')}
+                </p>
+              </section>
+            )
+          )}
+
           {/* Full Live Episode Description Paragraphs */}
           {displayParagraphs && displayParagraphs.length > 1 && (
             <div className="space-y-3">
@@ -308,15 +482,15 @@ export default function EpisodeDetailSection({ episode }) {
             </div>
           )}
 
-          {/* Official Sources & Links */}
-          {episode.sources && episode.sources.length > 0 && (
+          {/* Official Sources & Wikipedia References */}
+          {mergedSources.length > 0 && (
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-100/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-2 font-extrabold text-xs uppercase tracking-wider text-slate-700 dark:text-cyan-300 mb-3">
                 <BookMarked className="w-4 h-4 shrink-0" />
                 <span>{t('detail.sourcesHeading')}</span>
               </div>
               <ul className="space-y-2.5">
-                {episode.sources.map((src, i) => (
+                {mergedSources.map((src, i) => (
                   <li
                     key={`${src.url}-${i}`}
                     className="text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5"
