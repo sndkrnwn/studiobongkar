@@ -409,27 +409,46 @@ export default function App() {
         onRetry={() => syncLiveYouTube({ forceRefresh: true, silent: false })}
       />
 
-      <main
-        id="main-content"
-        className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 lg:py-12 space-y-10 sm:space-y-14"
-      >
-        {/* Hero Section */}
+      <main id="main-content" className="flex-1 w-full">
+        {/* Full-Bleed Hero Banner Section */}
         <section
           aria-labelledby="hero-heading"
-          className="relative overflow-hidden rounded-3xl border border-emerald-500/20 dark:border-cyan-400/20 bg-gradient-to-br from-white via-emerald-50/70 to-cyan-50/80 dark:from-[#081f29] dark:via-[#071922] dark:to-[#0c2936] p-5 sm:p-8 lg:p-12 shadow-sm"
+          className="relative w-full overflow-hidden border-b border-cyan-400/20 bg-[#06151e]"
         >
-          <div className="max-w-3xl space-y-5">
+          {/* Responsive Hero Banner Background (Mobile Portrait vs Desktop Landscape) */}
+          <picture
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute inset-0 w-full h-full"
+          >
+            <source media="(min-width: 768px)" srcSet="/hero-desktop.jpg" />
+            <img
+              src="/hero-mobile.jpg"
+              alt=""
+              fetchpriority="high"
+              decoding="async"
+              className="w-full h-full object-cover object-bottom md:object-right"
+            />
+          </picture>
+
+          {/* Directional Scrim for High-Contrast Readability */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#041017]/82 via-[#041017]/50 to-transparent md:bg-gradient-to-r md:from-[#041017]/92 md:via-[#041017]/60 md:to-transparent"
+          />
+
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-24 sm:pt-10 sm:pb-28 md:py-16 lg:py-24 md:min-h-[480px] lg:min-h-[540px] flex items-start md:items-center">
+            <div className="w-full max-w-xl lg:max-w-2xl space-y-5">
             <h1
               id="hero-heading"
-              className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]"
+              className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.15] drop-shadow-sm"
             >
               {t('hero.headlineStart')}{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-cyan-600 dark:from-emerald-400 dark:to-cyan-300">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-300">
                 {t('hero.headlineHighlight')}
               </span>
             </h1>
 
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+            <p className="text-sm sm:text-base text-slate-200/95 leading-relaxed max-w-xl">
               {t('hero.subtitle', { brand: channel.name })}
             </p>
 
@@ -437,24 +456,24 @@ export default function App() {
             {(liveStats.videoCount || liveStats.subscriberDisplay || liveStats.viewsDisplay) && (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-1 max-w-xl">
                 {liveStats.videoCount && (
-                  <div className="px-3.5 py-2.5 rounded-2xl bg-white/85 dark:bg-slate-900/65 border border-slate-200/80 dark:border-cyan-400/15">
-                    <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                      <Film className="w-3.5 h-3.5 text-emerald-500" />
+                  <div className="px-3.5 py-2.5 rounded-2xl bg-[#071c28]/75 backdrop-blur-md border border-cyan-400/20">
+                    <div className="flex items-center gap-1.5 text-[11px] font-mono text-cyan-200/80">
+                      <Film className="w-3.5 h-3.5 text-emerald-400" />
                       <span>{t('hero.statVideos')}</span>
                     </div>
-                    <div className="text-base sm:text-lg font-extrabold font-mono text-slate-900 dark:text-white mt-0.5">
+                    <div className="text-base sm:text-lg font-extrabold font-mono text-white mt-0.5">
                       {liveStats.videoCount}
                     </div>
                   </div>
                 )}
 
                 {liveStats.subscriberDisplay && (
-                  <div className="px-3.5 py-2.5 rounded-2xl bg-white/85 dark:bg-slate-900/65 border border-slate-200/80 dark:border-cyan-400/15">
-                    <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                      <Users className="w-3.5 h-3.5 text-cyan-500" />
+                  <div className="px-3.5 py-2.5 rounded-2xl bg-[#071c28]/75 backdrop-blur-md border border-cyan-400/20">
+                    <div className="flex items-center gap-1.5 text-[11px] font-mono text-cyan-200/80">
+                      <Users className="w-3.5 h-3.5 text-cyan-400" />
                       <span>{t('hero.statSubscribers')}</span>
                     </div>
-                    <div className="text-base sm:text-lg font-extrabold font-mono text-slate-900 dark:text-white mt-0.5 truncate">
+                    <div className="text-base sm:text-lg font-extrabold font-mono text-white mt-0.5 truncate">
                       {liveStats.subscriberDisplay}
                     </div>
                   </div>
@@ -462,14 +481,14 @@ export default function App() {
 
                 {liveStats.viewsDisplay && (
                   <div
-                    className="px-3.5 py-2.5 rounded-2xl bg-white/85 dark:bg-slate-900/65 border border-slate-200/80 dark:border-cyan-400/15 col-span-2 sm:col-span-1"
+                    className="px-3.5 py-2.5 rounded-2xl bg-[#071c28]/75 backdrop-blur-md border border-cyan-400/20 col-span-2 sm:col-span-1"
                     title={liveStats.viewsExactTitle}
                   >
-                    <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                      <Eye className="w-3.5 h-3.5 text-amber-500" />
+                    <div className="flex items-center gap-1.5 text-[11px] font-mono text-cyan-200/80">
+                      <Eye className="w-3.5 h-3.5 text-amber-400" />
                       <span>{t('hero.statViews')}</span>
                     </div>
-                    <div className="text-base sm:text-lg font-extrabold font-mono text-slate-900 dark:text-white mt-0.5">
+                    <div className="text-base sm:text-lg font-extrabold font-mono text-white mt-0.5">
                       {liveStats.viewsDisplay}
                     </div>
                   </div>
@@ -482,7 +501,7 @@ export default function App() {
                 href={`${channel.url}${channel.url.includes('?') ? '&' : '?'}sub_confirmation=1`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-500 text-white shadow-md shadow-red-600/20 transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-900/30 transition-all"
               >
                 <Youtube className="w-4 h-4 shrink-0" />
                 <span>{t('hero.ctaSubscribe')}</span>
@@ -490,7 +509,7 @@ export default function App() {
 
               <a
                 href="#katalog-shorts"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-900/30 transition-all"
               >
                 <Layers className="w-4 h-4 shrink-0" />
                 <span>
@@ -504,15 +523,17 @@ export default function App() {
                 type="button"
                 onClick={() => syncLiveYouTube({ forceRefresh: true, silent: false })}
                 disabled={isRefreshing}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold border border-slate-300 dark:border-cyan-400/25 bg-white/90 dark:bg-slate-900/70 text-slate-800 dark:text-cyan-200 hover:border-emerald-500 transition-colors disabled:opacity-60"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold border border-cyan-300/30 bg-[#071c28]/75 hover:bg-[#0b2a3b]/90 backdrop-blur-md text-cyan-100 hover:border-cyan-300/60 transition-colors disabled:opacity-60"
               >
                 <RefreshCw className={`w-4 h-4 shrink-0 ${isRefreshing ? 'animate-spin' : ''}`} />
                 <span>{isRefreshing ? t('hero.ctaRefreshing') : t('hero.ctaRefresh')}</span>
               </button>
             </div>
+            </div>
           </div>
         </section>
 
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-14 space-y-10 sm:space-y-14">
         {/* Live Episode Catalog Section */}
         <section id="katalog-shorts" aria-labelledby="catalog-heading" className="space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -774,6 +795,7 @@ export default function App() {
             )}
           </form>
         </section>
+        </div>
       </main>
 
       {/* Semantic Footer */}

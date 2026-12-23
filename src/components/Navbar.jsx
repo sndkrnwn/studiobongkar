@@ -72,22 +72,9 @@ export default function Navbar({
             className="w-9 h-9 rounded-xl object-cover bg-white dark:bg-slate-900 border border-emerald-500/25 shadow-sm shrink-0 group-hover:scale-105 transition-transform"
           />
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="font-extrabold text-sm sm:text-base lg:text-lg tracking-tight text-slate-900 dark:text-white truncate">
-                {brandName}
-              </span>
-              <span
-                className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0"
-                aria-label={t('nav.liveBadge')}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full bg-emerald-500 ${
-                    isSyncing ? 'animate-ping' : 'animate-pulse'
-                  }`}
-                />
-                {t('nav.liveBadge')}
-              </span>
-            </div>
+            <span className="block font-extrabold text-sm sm:text-base lg:text-lg tracking-tight text-slate-900 dark:text-white truncate">
+              {brandName}
+            </span>
             <p className="text-[11px] font-mono text-slate-500 dark:text-cyan-300/70 truncate">
               {brandHandle}
             </p>
