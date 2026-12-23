@@ -23,8 +23,15 @@ const YT_HEADERS = {
   Cookie: 'SOCS=CAI'
 };
 
-// Focused engineering/physics query boosters for precision academic search (optional enhancer; dynamic translation handles all new topics too)
+// Focused academic/engineering/history query boosters (dynamic translation handles any unseen topic automatically)
 const MECHANISM_QUERY_HINTS = [
+  { pattern: /\b(pesawat\s*siluman|stealth\s*(aircraft|bomber|fighter)|b-?2\b|f-?22\b|f-?35\b|anti\s*radar)\b/i, query: 'stealth aircraft radar cross section reduction radar absorbing material' },
+  { pattern: /\b(piramida|pyramid|giza|firaun|ancient\s*egypt)\b/i, query: 'Great Pyramid of Giza ancient Egyptian construction engineering archaeology' },
+  { pattern: /\b(kapal\s*selam|submarine)\b/i, query: 'submarine ballast tank buoyancy sonar hull pressure naval engineering' },
+  { pattern: /\b(kapal\s*induk|aircraft\s*carrier)\b/i, query: 'aircraft carrier catapult launch arresting gear naval aviation engineering' },
+  { pattern: /\b(reaktor\s*nuklir|pltn|nuclear\s*(reactor|power))\b/i, query: 'nuclear power reactor fission thermal energy steam turbine safety' },
+  { pattern: /\b(roket|rocket|spacex|satelit|satellite)\b/i, query: 'rocket propulsion orbital mechanics liquid propellant aerospace engineering' },
+  { pattern: /\b(borobudur|candi|colosseum|koloseum|tembok\s*besar|megastruktur)\b/i, query: 'ancient monument stone construction structural engineering archaeology' },
   { pattern: /\b(auto-?defrost|frost-?free|bunga\s*es|gunung\s*es|freezer)\b/i, query: 'frost-free refrigerator evaporator auto defrost cycle' },
   { pattern: /\b(kulkas|lemari\s*es|refrigerator|fridge)\b/i, query: 'vapor compression refrigeration cycle evaporator condenser refrigerant' },
   { pattern: /\b(fast\s*charging|pengisian\s*(daya\s*)?cepat|pmic|power\s*management\s*ic|baterai\s*hp)\b/i, query: 'lithium ion battery fast charging power management thermal protection' },
@@ -176,7 +183,7 @@ async function buildAcademicSearchQuery({ title, originalTitle, description }) {
 async function searchOpenAlexPapers(searchQuery) {
   const url = `https://api.openalex.org/works?search=${encodeURIComponent(
     searchQuery
-  )}&per-page=8&filter=has_abstract:true,type:article|review&select=id,title,publication_year,doi,cited_by_count,primary_location,abstract_inverted_index`;
+  )}&per-page=8&filter=has_abstract:true,type:article|review|book-chapter&select=id,title,publication_year,doi,cited_by_count,primary_location,abstract_inverted_index`;
 
   const res = await fetch(url, { headers: API_HEADERS });
   if (!res.ok) throw new Error(`OpenAlex status ${res.status}`);

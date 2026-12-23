@@ -6,12 +6,12 @@ export const SUPPORTED_LANGS = [
 export const TRANSLATIONS = {
   id: {
     seo: {
-      defaultTitle: '{brand} ({handle}) — Bedah Sains & Cara Kerja Benda Sehari-hari',
+      defaultTitle: '{brand} ({handle}) — Bedah Cara Kerja Segala Hal di Dunia',
       episodeTitle: '{title} | {brand}',
       defaultDescription:
-        'Jelajahi sains & rekayasa di balik benda sehari-hari bersama {brand} ({handle}). Katalog YouTube real-time dan bedah mekanisme lengkap.',
+        'Bongkar sains, teknologi, rekayasa, hingga sejarah di balik segala hal di dunia bersama {brand} ({handle})—dari benda sehari-hari, pesawat siluman, sampai rahasia piramida.',
       keywords:
-        'Studio Bongkar, studiobongkaryt, cara kerja benda sehari-hari, sains populer, rekayasa, fisika, YouTube Shorts Indonesia'
+        'Studio Bongkar, studiobongkaryt, cara kerja segala hal, bedah teknologi, pesawat siluman, sejarah piramida, benda sehari-hari, sains populer, rekayasa, YouTube Shorts Indonesia'
     },
     a11y: {
       skipToContent: 'Langsung ke konten utama',
@@ -27,18 +27,18 @@ export const TRANSLATIONS = {
     nav: {
       liveBadge: 'LIVE',
       episodes: 'Episode',
-      breakdown: 'Bedah Sains',
-      request: 'Usulkan Ide',
+      breakdown: 'Bedah Topik',
+      request: 'Usulkan Topik',
       subscribe: 'Subscribe'
     },
     hero: {
       companionBadge: 'Pendamping Resmi YouTube {handle}',
       liveSyncing: 'Memuat feed real-time...',
       liveActive: 'Tersinkron real-time • {time}',
-      headlineStart: 'Bedah Sains & Rekayasa di Balik',
-      headlineHighlight: 'Benda Sehari-hari',
+      headlineStart: 'Bongkar Sains, Teknologi & Sejarah di Balik',
+      headlineHighlight: 'Segala Hal di Dunia',
       subtitle:
-        'Setiap video YouTube terbaru dari {brand} hadir otomatis secara real-time—dilengkapi bedah mekanisme sains, alur segmen, dan tautan referensi resmi.',
+        'Dari benda sehari-hari, rahasia pesawat siluman, hingga sejarah pembuatan piramida—setiap video {brand} hadir otomatis secara real-time lengkap dengan bedah mekanisme, alur segmen, dan referensi riset ilmiah.',
       ctaExplore: 'Lihat Terbaru & Top 10',
       ctaExploreLoading: 'Lihat Terbaru & Top 10',
       ctaSubscribe: 'Subscribe YouTube',
@@ -52,12 +52,15 @@ export const TRANSLATIONS = {
     },
     categories: {
       all: 'Semua',
-      kitchen: 'Dapur',
-      gadget: 'Gadget',
+      aerospace: 'Aviasi & Militer',
+      history: 'Sejarah & Arsitektur',
+      nature: 'Alam & Antariksa',
+      gadget: 'Teknologi & Gadget',
+      kitchen: 'Dapur & Rumah',
       health: 'Kesehatan',
-      automotive: 'Otomotif',
+      automotive: 'Transportasi',
       energy: 'Energi',
-      science: 'Sains'
+      science: 'Sains & Fakta'
     },
     catalog: {
       heading: 'Video Terbaru & Top 10 Views Teratas',
@@ -104,21 +107,21 @@ export const TRANSLATIONS = {
       viewsStat: 'Tayangan',
       likesStat: 'Suka',
       durationStat: 'Durasi',
-      articleHeading: 'Artikel Bedah Sains & Literatur Ilmiah',
-      articleBadge: 'Referensi Jurnal Ilmiah (DOI)',
+      articleHeading: 'Artikel Bedah & Referensi Riset',
+      articleBadge: 'Referensi Riset & Jurnal (DOI)',
       articleReadingTime: '{min} menit baca',
-      articleLoading: 'Menyusun artikel bedah sains & referensi jurnal ilmiah...',
+      articleLoading: 'Menyusun artikel bedah & referensi riset ilmiah...',
       articleReadFull: 'Buka Jurnal (DOI)',
-      articleLicense: 'Referensi jurnal peer-reviewed ditarik secara real-time melalui OpenAlex & Crossref DOI.'
+      articleLicense: 'Referensi riset peer-reviewed ditarik secara real-time melalui OpenAlex & Crossref DOI.'
     },
     request: {
-      heading: 'Penasaran Cara Kerja Benda Lain?',
+      heading: 'Penasaran Cara Kerja atau Rahasia Sesuatu?',
       subheading:
-        'Usulkan benda sehari-hari untuk dibedah pada episode YouTube {handle} berikutnya.',
-      itemLabel: 'Nama benda atau fenomena',
-      itemPlaceholder: 'Contoh: Air Fryer, Kunci RFID Hotel, Kompor Induksi...',
-      questionLabel: 'Bagian yang bikin penasaran (opsional)',
-      questionPlaceholder: 'Tulis pertanyaan spesifik yang ingin dibahas...',
+        'Usulkan topik apa saja di dunia—benda sehari-hari, pesawat siluman, megastruktur, hingga misteri sejarah—untuk dibedah di {handle}.',
+      itemLabel: 'Topik, benda, teknologi, atau sejarah',
+      itemPlaceholder: 'Contoh: Pesawat Siluman B-2, Sejarah Piramida Mesir, Kapal Selam Nuklir, Air Fryer...',
+      questionLabel: 'Bagian yang paling bikin penasaran? (opsional)',
+      questionPlaceholder: 'Tulis pertanyaan spesifik yang ingin dibongkar...',
       submitButton: 'Kirim Usulan Episode',
       submittingButton: 'Mengirim...',
       successWebhook: 'Terima kasih! Usulan "{item}" berhasil dikirim langsung ke tim riset.',
@@ -153,12 +156,12 @@ export const TRANSLATIONS = {
   },
   en: {
     seo: {
-      defaultTitle: '{brand} ({handle}) — Science & Engineering Behind Everyday Objects',
+      defaultTitle: '{brand} ({handle}) — How Everything in the World Works',
       episodeTitle: '{title} | {brand}',
       defaultDescription:
-        'Explore the science and engineering behind everyday objects with {brand} ({handle}). Real-time YouTube catalog and structured mechanism breakdowns.',
+        'Uncover the science, engineering, technology, and history behind anything in the world with {brand} ({handle})—from everyday objects and stealth aircraft to how the pyramids were built.',
       keywords:
-        'Studio Bongkar, studiobongkaryt, how everyday things work, popular science, engineering explained, YouTube Shorts science'
+        'Studio Bongkar, studiobongkaryt, how everything works, stealth aircraft, pyramid construction history, everyday objects, popular science, engineering explained, YouTube Shorts'
     },
     a11y: {
       skipToContent: 'Skip to main content',
@@ -182,10 +185,10 @@ export const TRANSLATIONS = {
       companionBadge: 'Official YouTube Companion • {handle}',
       liveSyncing: 'Syncing live feed...',
       liveActive: 'Live synced • {time}',
-      headlineStart: 'Uncover the Science & Engineering Behind',
-      headlineHighlight: 'Everyday Objects',
+      headlineStart: 'Uncover the Science, Tech & History Behind',
+      headlineHighlight: 'Everything in the World',
       subtitle:
-        'Every new YouTube upload from {brand} appears here in real time—complete with structured science breakdowns, segment timelines, and official references.',
+        'From everyday objects and stealth aircraft engineering to how the ancient pyramids were built—every {brand} upload streams live with structured breakdowns, timelines, and peer-reviewed references.',
       ctaExplore: 'Explore Latest & Top 10',
       ctaExploreLoading: 'Explore Latest & Top 10',
       ctaSubscribe: 'Subscribe on YouTube',
@@ -199,12 +202,15 @@ export const TRANSLATIONS = {
     },
     categories: {
       all: 'All',
-      kitchen: 'Kitchen',
-      gadget: 'Gadgets',
+      aerospace: 'Aerospace & Defense',
+      history: 'History & Architecture',
+      nature: 'Nature & Space',
+      gadget: 'Tech & Gadgets',
+      kitchen: 'Home & Kitchen',
       health: 'Health',
-      automotive: 'Automotive',
+      automotive: 'Transport',
       energy: 'Energy',
-      science: 'Science'
+      science: 'Science & Facts'
     },
     catalog: {
       heading: 'Latest Upload & Top 10 Most Viewed',
@@ -252,21 +258,21 @@ export const TRANSLATIONS = {
       viewsStat: 'Views',
       likesStat: 'Likes',
       durationStat: 'Duration',
-      articleHeading: 'Science Breakdown & Peer-Reviewed Context',
-      articleBadge: 'Peer-Reviewed Journal (DOI)',
+      articleHeading: 'Deep-Dive Breakdown & Research Context',
+      articleBadge: 'Peer-Reviewed Reference (DOI)',
       articleReadingTime: '{min} min read',
-      articleLoading: 'Building science article & fetching peer-reviewed references...',
+      articleLoading: 'Building breakdown article & fetching peer-reviewed references...',
       articleReadFull: 'Open Journal (DOI)',
-      articleLicense: 'Peer-reviewed scientific references sourced in real time via OpenAlex & Crossref DOI.'
+      articleLicense: 'Peer-reviewed references sourced in real time via OpenAlex & Crossref DOI.'
     },
     request: {
-      heading: 'Curious How Something Else Works?',
+      heading: 'Curious How Something Works or Was Built?',
       subheading:
-        'Suggest an everyday object to dissect in an upcoming {handle} YouTube episode.',
-      itemLabel: 'Object or phenomenon name',
-      itemPlaceholder: 'e.g., Air Fryer, Hotel RFID Keycard, Induction Stove...',
+        'Suggest anything in the world—everyday objects, stealth aircraft, megastructures, or ancient history—to dissect on {handle}.',
+      itemLabel: 'Topic, object, technology, or history',
+      itemPlaceholder: 'e.g., B-2 Stealth Bomber, How the Pyramids Were Built, Nuclear Submarine, Air Fryer...',
       questionLabel: 'What part makes you most curious? (optional)',
-      questionPlaceholder: 'Ask a specific question you want answered...',
+      questionPlaceholder: 'Ask a specific question you want dissected...',
       submitButton: 'Submit Episode Idea',
       submittingButton: 'Sending...',
       successWebhook: 'Thank you! Your suggestion "{item}" has been sent to our research queue.',

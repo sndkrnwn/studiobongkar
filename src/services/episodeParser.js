@@ -55,7 +55,31 @@ export function detectCategoryKey(text = '') {
   const lower = text.toLowerCase();
 
   if (
-    /(microwave|rice\s*cooker|kompor|kulkas|blender|air\s*fryer|dapur|nasi|masak|oven|kettle|dispenser|kitchen|toaster|coffee)/i.test(
+    /(siluman|stealth|pesawat\s*tempur|fighter\s*jet|bomber|rudal|missile|radar|kapal\s*selam|submarine|kapal\s*induk|tank\b|roket|rocket|satelit|satellite|aviasi|aerospace|militer|military|pesawat)/i.test(
+      lower
+    )
+  ) {
+    return 'aerospace';
+  }
+
+  if (
+    /(piramida|pyramid|sejarah|history|kuno|ancient|mesir|egypt|firaun|pharaoh|borobudur|candi|koloseum|colosseum|romawi|roman|tembok\s*besar|great\s*wall|megastruktur|megastructure|arsitektur|architecture|terusan\s*(suez|panama)|jembatan|skyscraper|pencakar\s*langit)/i.test(
+      lower
+    )
+  ) {
+    return 'history';
+  }
+
+  if (
+    /(lubang\s*hitam|black\s*hole|antariksa|space|planet|galaksi|galaxy|matahari|gempa|earthquake|gunung\s*berapi|volcano|tsunami|laut\s*dalam|deep\s*sea|petir|lightning|aurora|bintang|cosmos)/i.test(
+      lower
+    )
+  ) {
+    return 'nature';
+  }
+
+  if (
+    /(microwave|rice\s*cooker|kompor|kulkas|freezer|panci\s*presto|presto|ac\b|penyejuk\s*udara|blender|air\s*fryer|dapur|nasi|masak|oven|kettle|dispenser|kitchen|toaster|coffee|rumah)/i.test(
       lower
     )
   ) {
@@ -63,7 +87,7 @@ export function detectCategoryKey(text = '') {
   }
 
   if (
-    /(termometer|thermometer|smartwatch|jantung|heart|suhu|tensimeter|oksimeter|oximeter|kesehatan|health|medis|medical|ppg|stetoskop)/i.test(
+    /(termometer|thermometer|smartwatch|jantung|heart|suhu\s*tubuh|tensimeter|oksimeter|oximeter|kesehatan|health|medis|medical|ppg|stetoskop|otak|dna|vaksin)/i.test(
       lower
     )
   ) {
@@ -71,7 +95,7 @@ export function detectCategoryKey(text = '') {
   }
 
   if (
-    /(mobil|motor|rem|mesin|bensin|listrik|ev|baterai|ban|otomotif|engine|brake|car|turbo|transmisi|pesawat|kereta)/i.test(
+    /(mobil|motor|rem|mesin|bensin|ev\b|ban\b|otomotif|engine|brake|car\b|turbo|transmisi|kereta|shinkansen|maglev|kapal|transport)/i.test(
       lower
     )
   ) {
@@ -79,7 +103,7 @@ export function detectCategoryKey(text = '') {
   }
 
   if (
-    /(panel\s*surya|solar|listrik|pln|genset|baterai|charger|wireless|induksi|magnet|energi|energy|turbin|battery)/i.test(
+    /(panel\s*surya|solar|nuklir|nuclear|reaktor|reactor|listrik|pln|genset|baterai|charger|wireless|induksi|magnet|energi|energy|turbin|battery)/i.test(
       lower
     )
   ) {
@@ -87,7 +111,7 @@ export function detectCategoryKey(text = '') {
   }
 
   if (
-    /(hp|smartphone|layar|touchscreen|kamera|camera|lensa|periskop|speaker|earbuds|tws|wifi|bluetooth|nfc|rfid|chip|prosesor|ssd|gadget|laptop|phone)/i.test(
+    /(hp|smartphone|layar|touchscreen|face\s*id|qris|kamera|camera|lensa|periskop|speaker|earbuds|tws|wifi|bluetooth|nfc|rfid|chip|prosesor|ssd|gadget|laptop|phone|ai\b|internet|satelit)/i.test(
       lower
     )
   ) {
