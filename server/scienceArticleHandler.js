@@ -25,7 +25,7 @@ const YT_HEADERS = {
 
 // Focused academic/engineering/history query boosters (dynamic translation handles any unseen topic automatically)
 const MECHANISM_QUERY_HINTS = [
-  { pattern: /\b(pesawat\s*siluman|stealth\s*(aircraft|bomber|fighter)|b-?2\b|f-?22\b|f-?35\b|anti\s*radar)\b/i, query: 'stealth aircraft radar cross section reduction radar absorbing material' },
+  { pattern: /\b(pesawat\s*siluman|stealth\s*(aircraft|bomber|fighter)|b-?2\b|f-?22\b|f-?35\b|anti\s*radar)\b|pesawat[\s\S]{0,35}(tidak\s+terlihat|tak\s+terlihat|radar)/i, query: 'stealth aircraft radar cross section reduction radar absorbing material' },
   { pattern: /\b(piramida|pyramid|giza|firaun|ancient\s*egypt)\b/i, query: 'Great Pyramid of Giza ancient Egyptian construction engineering archaeology' },
   { pattern: /\b(kapal\s*selam|submarine)\b/i, query: 'submarine ballast tank buoyancy sonar hull pressure naval engineering' },
   { pattern: /\b(kapal\s*induk|aircraft\s*carrier)\b/i, query: 'aircraft carrier catapult launch arresting gear naval aviation engineering' },
@@ -101,9 +101,14 @@ async function fetchFullYouTubeDescription(videoId) {
     });
     if (!res.ok) return '';
     const html = await res.text();
-    const match = html.match(/"shortDescription":"((?:\\.|[^"\\])*)"/);
-    if (!match) return '';
-    return JSON.parse(`"${match[1]}"`);
+    const match =
+      html.match(/"shortDescription":"((?:\\.|[^"\\])*)"/) ||
+      html.match(/"attributedDescription":\{"content":"((?:\\.|[^"\\])*)"/);
+    if (match) {
+      return JSON.parse(`"${match[1]}"`);
+    }
+    const metaDesc = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1];
+    return metaDesc || '';
   } catch {
     return '';
   }
@@ -146,19 +151,102 @@ function reconstructOpenAlexAbstract(invertedIndex) {
   return words.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
 }
 
+const UNIQUE_TECHNICAL_TERMS = new Set([
+  'stealth',
+  'radar',
+  'magnetron',
+  'photoplethysmography',
+  'thermopile',
+  'capacitive',
+  'touchscreen',
+  'periscope',
+  'curie',
+  'defrost',
+  'evaporator',
+  'refrigeration',
+  'refrigerator',
+  'pyramid',
+  'giza',
+  'qris',
+  'microwave',
+  'lithium',
+  'solenoid',
+  'rfid',
+  'inductive',
+  'submarine',
+  'catapult',
+  'fission',
+  'propulsion',
+  'convection'
+]);
+
 function extractCoreKeywords(englishQuery = '') {
   const stopWords = new Set([
     'how', 'does', 'do', 'can', 'why', 'what', 'when', 'where', 'this', 'that', 'with', 'from',
     'into', 'without', 'using', 'used', 'work', 'works', 'working', 'make', 'makes', 'really',
     'actually', 'secret', 'turns', 'out', 'not', 'only', 'just', 'like', 'your', 'the', 'and',
-    'for', 'are', 'inside', 'behind', 'about', 'system', 'device', 'everyday'
+    'for', 'are', 'inside', 'behind', 'about', 'system', 'device', 'everyday', 'big', 'small',
+    'large', 'tiny', 'huge', 'invisible', 'visible', 'fast', 'slow', 'safe', 'cold', 'hot',
+    'dark', 'light', 'good', 'bad', 'new', 'old', 'way', 'ways', 'thing', 'things', 'video',
+    'short', 'shorts', 'people', 'think', 'know', 'seen', 'look', 'looks', 'still', 'even',
+    'study', 'analysis', 'effect', 'model', 'method', 'review', 'based', 'research', 'paper',
+    'indonesia', 'indonesian', 'media', 'television', 'channel', 'program', 'news'
   ]);
-  return String(englishQuery)
+  const tokens = String(englishQuery)
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, ' ')
     .split(/\s+/)
-    .filter((w) => w.length >= 3 && !stopWords.has(w))
-    .slice(0, 8);
+    .filter((w) => w.length >= 3 && !stopWords.has(w));
+  return Array.from(new Set(tokens)).slice(0, 8);
+}
+
+/**
+ * Strict title-level topical verifier:
+ * A paper is ONLY accepted if its TITLE directly matches >= 2 meaningful topic keywords
+ * (or >= 1 unmistakably specific technical term + supporting match in title/abstract).
+ * If nothing passes, returns [] rather than attaching random unrelated references.
+ */
+function scoreAndFilterRelevantPapers(rawPapers, searchQuery) {
+  const keywords = extractCoreKeywords(searchQuery);
+  if (keywords.length === 0) return [];
+
+  return rawPapers
+    .map((p) => {
+      const titleLower = String(p.title || '').toLowerCase();
+      const abstractLower = String(p.abstract || '').toLowerCase();
+      if (!titleLower || !p.url) return null;
+
+      let titleHits = 0;
+      let abstractHits = 0;
+      let uniqueTermInTitle = false;
+
+      for (const kw of keywords) {
+        const kwRegex = new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
+        if (kwRegex.test(titleLower)) {
+          titleHits++;
+          if (UNIQUE_TECHNICAL_TERMS.has(kw)) uniqueTermInTitle = true;
+        } else if (abstractLower && kwRegex.test(abstractLower)) {
+          abstractHits++;
+        }
+      }
+
+      // Strict acceptance threshold: prevents off-topic/random papers (like TV/media theses)
+      const isStrictlyRelevant =
+        titleHits >= 2 || (uniqueTermInTitle && (titleHits >= 1 && abstractHits >= 1));
+
+      if (!isStrictlyRelevant) return null;
+
+      const citationBonus = Math.min(3, Math.log10((p.citedBy || 0) + 1));
+      const recencyBonus = p.year && p.year >= 2015 ? 1 : 0;
+
+      return {
+        ...p,
+        score: titleHits * 4 + abstractHits + citationBonus + recencyBonus
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
 }
 
 async function buildAcademicSearchQuery({ title, originalTitle, description }) {
@@ -167,30 +255,36 @@ async function buildAcademicSearchQuery({ title, originalTitle, description }) {
   // 1. Check domain mechanism hints first for ultra-accurate scientific phrasing
   for (const hint of MECHANISM_QUERY_HINTS) {
     if (hint.pattern.test(combined)) {
-      return hint.query;
+      return { query: hint.query, confident: true };
     }
   }
 
   // 2. Dynamic fallback for ANY brand-new video topic: translate cleaned title + first sentence to English
   const cleanedTitle = cleanVideoTitle(title || originalTitle);
   const firstPara = splitCleanParagraphs(description)[0] || '';
-  const rawInput = `${cleanedTitle}. ${firstPara.slice(0, 180)}`.trim();
+  const rawInput = `${cleanedTitle}. ${firstPara.slice(0, 220)}`.trim();
   const translatedEn = await translatePlainText(rawInput, 'en');
   const keywords = extractCoreKeywords(translatedEn);
-  return keywords.length >= 2 ? keywords.join(' ') : cleanedTitle;
+
+  // If fewer than 2 meaningful domain keywords exist (e.g. pure clickbait title with no description),
+  // do NOT run an arbitrary academic search that could pull random references.
+  if (keywords.length < 2) {
+    return { query: '', confident: false };
+  }
+
+  return { query: keywords.join(' '), confident: true };
 }
 
 async function searchOpenAlexPapers(searchQuery) {
   const url = `https://api.openalex.org/works?search=${encodeURIComponent(
     searchQuery
-  )}&per-page=8&filter=has_abstract:true,type:article|review|book-chapter&select=id,title,publication_year,doi,cited_by_count,primary_location,abstract_inverted_index`;
+  )}&per-page=10&filter=has_abstract:true,type:article|review|book-chapter&select=id,title,publication_year,doi,cited_by_count,primary_location,abstract_inverted_index`;
 
   const res = await fetch(url, { headers: API_HEADERS });
   if (!res.ok) throw new Error(`OpenAlex status ${res.status}`);
   const data = await res.json();
-  const keywords = extractCoreKeywords(searchQuery);
 
-  const candidates = (data.results || [])
+  const normalized = (data.results || [])
     .map((w) => {
       const abstract = reconstructOpenAlexAbstract(w.abstract_inverted_index);
       const paperTitle = String(w.title || '').trim();
@@ -201,46 +295,31 @@ async function searchOpenAlexPapers(searchQuery) {
 
       if (!paperTitle || !paperUrl || abstract.length < 140) return null;
 
-      // Score topical relevance against the mechanism keywords
-      const haystack = `${paperTitle} ${abstract}`.toLowerCase();
-      let matchScore = 0;
-      for (const kw of keywords) {
-        if (paperTitle.toLowerCase().includes(kw)) matchScore += 3;
-        else if (haystack.includes(kw)) matchScore += 1;
-      }
-
-      // Boost reasonably cited & recent engineering papers
-      const citationBonus = Math.min(3, Math.log10((w.cited_by_count || 0) + 1));
-      const recencyBonus = w.publication_year >= 2015 ? 1 : 0;
-
       return {
         title: paperTitle,
         journal,
         year: w.publication_year || null,
         citedBy: w.cited_by_count || 0,
         url: paperUrl,
-        abstract,
-        score: matchScore + citationBonus + recencyBonus,
-        keywordHits: matchScore
+        abstract
       };
     })
-    .filter((item) => item && item.keywordHits >= 2)
-    .sort((a, b) => b.score - a.score);
+    .filter(Boolean);
 
-  return candidates.slice(0, 3);
+  return scoreAndFilterRelevantPapers(normalized, searchQuery);
 }
 
 async function searchCrossrefFallback(searchQuery) {
-  const url = `https://api.crossref.org/works?query=${encodeURIComponent(
+  const url = `https://api.crossref.org/works?query.title=${encodeURIComponent(
     searchQuery
-  )}&rows=5&select=DOI,title,container-title,published,abstract`;
+  )}&rows=8&select=DOI,title,container-title,published,abstract`;
 
   const res = await fetch(url, { headers: API_HEADERS });
   if (!res.ok) return [];
   const data = await res.json();
   const items = data?.message?.items || [];
 
-  return items
+  const normalized = items
     .map((item) => {
       const title = Array.isArray(item.title) ? item.title[0] : '';
       const journal = Array.isArray(item['container-title'])
@@ -263,8 +342,9 @@ async function searchCrossrefFallback(searchQuery) {
         abstract
       };
     })
-    .filter(Boolean)
-    .slice(0, 3);
+    .filter(Boolean);
+
+  return scoreAndFilterRelevantPapers(normalized, searchQuery);
 }
 
 export async function getRealtimeScienceArticle({
@@ -293,24 +373,26 @@ export async function getRealtimeScienceArticle({
   }
 
   const videoParagraphs = splitCleanParagraphs(fullDescription);
-  const searchQuery = await buildAcademicSearchQuery({
+  const { query: searchQuery, confident } = await buildAcademicSearchQuery({
     title,
     originalTitle,
     description: fullDescription
   });
 
-  // 2. Fetch real, peer-reviewed engineering/science papers matching the video's exact mechanism
+  // 2. Fetch ONLY strictly verified matching peer-reviewed papers (never attach random papers)
   let papers = [];
-  try {
-    papers = await searchOpenAlexPapers(searchQuery);
-  } catch {
-    // Fall back to Crossref
-  }
-  if (papers.length === 0) {
+  if (confident && searchQuery) {
     try {
-      papers = await searchCrossrefFallback(searchQuery);
+      papers = await searchOpenAlexPapers(searchQuery);
     } catch {
-      papers = [];
+      // Fall back to Crossref title search
+    }
+    if (papers.length === 0) {
+      try {
+        papers = await searchCrossrefFallback(searchQuery);
+      } catch {
+        papers = [];
+      }
     }
   }
 

@@ -1,4 +1,4 @@
-const ARTICLE_SESSION_PREFIX = 'sb_science_article_v2_';
+const ARTICLE_SESSION_PREFIX = 'sb_science_article_v3_';
 
 function getArticleCacheKey(videoId, lang) {
   return `${ARTICLE_SESSION_PREFIX}${lang}_${videoId}`;

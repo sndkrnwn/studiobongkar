@@ -386,7 +386,7 @@ export default function EpisodeDetailSection({ episode, onArticleLoaded }) {
                     </span>
                     <div className="min-w-0">
                       <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-cyan-300">
-                        {t('detail.articleBadge')} •{' '}
+                        {scienceArticle.references?.length > 0 ? `${t('detail.articleBadge')} • ` : ''}
                         {t('detail.articleReadingTime', { min: scienceArticle.readingTimeMinutes })}
                       </div>
                       <h3
@@ -428,9 +428,11 @@ export default function EpisodeDetailSection({ episode, onArticleLoaded }) {
                   ))}
                 </div>
 
-                <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-1">
-                  {t('detail.articleLicense')}
-                </p>
+                {scienceArticle.references?.length > 0 && (
+                  <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-1">
+                    {t('detail.articleLicense')}
+                  </p>
+                )}
               </section>
             )
           )}
